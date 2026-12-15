@@ -14,7 +14,7 @@
 - Advanced PDF compression and image recompression within PDF pages.
 - Office document conversion.
 - Page drag-reordering UI, annotation editor, true redaction, form editing, compare and repair.
-- Full automated fixture tests, accessibility/security audit, signing and release process.
+- Accessibility/security audit, signing and release process. PDF merge/split/extract/remove/rotate/number/watermark integrity self-tests have now been added to CI.
 
 ## Verification
 The earlier foundation CI run `49451587013` passed frontend checks. Expanded implementation run `49452350655` exposed malformed processor source and failed both the core check and Windows bundle build. The processor has since been rewritten to fix the malformed branches. A fresh CI run is required to verify this correction; do not treat the previous failed run as a release pass.
