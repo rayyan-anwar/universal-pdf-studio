@@ -207,5 +207,7 @@ export async function packageProcessedFiles(files: ProcessedFile[]): Promise<Pro
     entries[name] = new Uint8Array(await file.blob.arrayBuffer());
   }
   const archive = zipSync(entries, { level: 6 });
-  return [{ name: "universal-pdf-studio-output.zip", blob: new Blob([archive], { type: "application/zip" }) }];
+  const bytes = new Uint8Array(archive.length);
+  bytes.set(archive);
+  return [{ name: "universal-pdf-studio-output.zip", blob: new Blob([bytes.buffer], { type: "application/zip" }) }];
 }
