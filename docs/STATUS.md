@@ -1,23 +1,27 @@
 # Implementation status
 
-Milestone: P0 foundation plus first local-processing slice committed to `main`.
+Milestone: foundation and first local-processing release slice committed to `main`.
 
-- [x] Repository and pnpm workspace foundation
-- [x] Conventional web interface shell (no circular launcher)
-- [x] Separate desktop shell with circular FileDock
-- [x] Shared file category detection and operation metadata
-- [x] PDF merge (multiple files, selected order)
-- [x] PDF split (one output per page)
-- [x] PDF page rotation
+- [x] pnpm workspace and shared package
+- [x] Conventional web interface (no circular launcher)
+- [x] Desktop interface with circular FileDock
+- [x] File category detection and compatible operation listing
+- [x] Drop files on desktop FileDock categories
+- [x] PDF merge
+- [x] PDF split into one PDF per page
+- [x] Rotate all PDF pages
 - [x] JPG/PNG to PDF
-- [x] Browser and desktop UIs call the shared local processing package
-- [x] GitHub Actions verification workflow added
-- [ ] Successful CI run and typecheck/build verification
+- [x] Shared local processing used by web and desktop
+- [x] GitHub Actions install, shared-core typecheck, web typecheck, web production build and desktop Vite build
+- [ ] PDF preview and selected page reorder/delete
 - [ ] PDF compression with measured size reduction
-- [ ] OCR
-- [ ] PDF preview, page reorder/delete, annotations and form editing
-- [ ] Office document conversion
-- [ ] Windows installer build and end-to-end installer test
-- [ ] Release hardening and accessibility audit
+- [ ] OCR and searchable PDF
+- [ ] PDF-to-image and Office conversion
+- [ ] Annotation/editor, watermark and page numbering
+- [ ] Automated output-integrity tests
+- [ ] Windows MSI/NSIS installer build and install test
+- [ ] Accessibility, security and release audit
 
-All implemented PDF operations run in the browser/desktop process; no remote upload is performed. The UI does not advertise unimplemented OCR, compression or Office conversion. The initial CI attempt failed before dependency installation because the pnpm version was declared twice; the workflow has since been corrected to use the exact package-manager pin. A fresh successful run is still required before calling the build verified.
+Latest GitHub Actions verification completed successfully: run `49451587013`. This verifies dependency installation, TypeScript checks, the Next.js production build and the desktop Vite frontend build. It does not verify a native Tauri installer, PDF output quality across real-world files, OCR, compression or the unimplemented tools.
+
+Implemented operations process files in the local browser/WebView. No remote upload is performed by these operations. Unsupported tools are intentionally not advertised as available.
