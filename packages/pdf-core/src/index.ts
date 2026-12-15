@@ -113,7 +113,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
   if (operation === "image-compress") {
     const output: ProcessedFile[] = [];
     for (const file of files) {
-      if (!file.type.startsWith("image/")) throw new Error(file.name + " is not an image.");
+      if (!isImageFile(file)) throw new Error(file.name + " is not an image.");
       const bitmap = await createImageBitmap(file);
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width;
