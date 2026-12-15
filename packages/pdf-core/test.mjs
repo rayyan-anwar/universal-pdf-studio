@@ -68,7 +68,7 @@ const cleaned = await processFiles("clean-metadata", [taggedFile]);
 const cleanedPdf = await PDFDocument.load(await cleaned[0].blob.arrayBuffer());
 assert.equal(cleanedPdf.getTitle(), undefined);
 assert.equal(cleanedPdf.getAuthor(), undefined);
-assert.deepEqual(cleanedPdf.getKeywords(), []);
+assert.equal(cleanedPdf.getKeywords(), undefined);
 assert.equal(cleanedPdf.getCreator(), undefined);
 const merged = await processFiles("merge", [await makePdf(1, "a.pdf"), await makePdf(2, "b.pdf")]);
 assert.equal(await readPages(merged[0]), 3);
