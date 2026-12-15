@@ -8,3 +8,5 @@ tauri-build = { version = "2" }
 
 [dependencies]
 tauri = { version = "2" }
+lopdf = "0.34"
+serde = { version = "1", features = ["derive"] }
