@@ -61,9 +61,12 @@ function isImageFile(file: File): boolean {
 }
 
 function parsePages(pages: number[] | undefined, count: number): number[] {
-  const result = [...new Set((pages ?? []).filter(n => Number.isInteger(n) && n >= 1 && n <= count))].sort((a, b) => a - b);
-  if (!result.length) throw new Error("Enter valid page numbers, starting at 1.");
-  return result;
+  if (!pages?.length) throw new Error("Enter valid page numbers, starting at 1.");
+  if (pages.some(n => !Number.isInteger(n) || n < 1 || n > count)) {
+    throw new Error("Page numbers must be whole numbers between 1 and " + count + ".");
+  }
+  if (new Set(pages).size !== pages.length) throw new Error("Do not repeat page numbers.");
+  return [...pages].sort((a, b) => a - b);
 }
 
 export async function processFiles(operation: string, files: File[], options: ProcessOptions = {}): Promise<ProcessedFile[]> {
@@ -170,11 +173,13 @@ export async function processFiles(operation: string, files: File[], options: Pr
       return [{ name: files[0].name.replace(/\.pdf$/i, "") + (operation === "extract" ? "-extracted" : "-edited") + ".pdf", blob: pdfBlob(await out.save()) }];
     }
     if (operation === "page-numbers" || operation === "watermark") {
+      const watermark = options.text?.trim() || "CONFIDENTIAL";
+      if (operation === "watermark" && watermark.length > 120) throw new Error("Watermark text must be 120 characters or fewer.");
       const font = await source.embedFont(StandardFonts.Helvetica);
       pages.forEach((page, index) => {
         const { width, height } = page.getSize();
         if (operation === "page-numbers") page.drawText(String(index + 1), { x: width / 2 - 5, y: 18, size: 10, font, color: rgb(.35, .35, .35) });
-        else page.drawText(options.text?.trim() || "CONFIDENTIAL", { x: width * .18, y: height * .5, size: 32, font, color: rgb(.72, .72, .72), rotate: degrees(-35), opacity: .35 });
+        else page.drawText(watermark, { x: width * .18, y: height * .5, size: 32, font, color: rgb(.72, .72, .72), rotate: degrees(-35), opacity: .35 });
       });
       return [{ name: files[0].name.replace(/\.pdf$/i, "") + (operation === "page-numbers" ? "-numbered" : "-watermarked") + ".pdf", blob: pdfBlob(await source.save()) }];
     }
