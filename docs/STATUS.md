@@ -10,7 +10,7 @@
 - JPG/PNG to PDF, JPEG recompression with quality control, and image-to-text OCR using Tesseract.js.
 - Browser PDF preview.
 - PDF processor integrity tests for merge, single/batch split, extract, remove, reorder (including invalid-order rejection), all/selected-page rotation, metadata cleanup, page numbering and watermark.
-- Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters. Metadata cleanup clears standard PDF Info fields; it does not claim to remove XMP metadata or embedded file attachments.
+- Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters. Metadata cleanup clears user-set title, author, subject and keywords from the PDF Info dictionary; the PDF library may add its own producer/creator/date fields. It does not remove XMP metadata or embedded file attachments.
 - Multi-file outputs are packaged into a ZIP archive in both web and desktop apps, with duplicate filename handling and ZIP integrity tests.
 - Rust native command tests reject empty and malformed PDF input; Windows CI runs `cargo test`.
 - CI checks dependency installation, PDF-core typecheck/tests, web typecheck/production build and desktop frontend build.
