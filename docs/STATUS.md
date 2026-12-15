@@ -1,20 +1,23 @@
 # Implementation status
 
 ## Implemented
-- Conventional web interface; desktop-only circular FileDock with category selection and drag/drop.
-- Shared local file type detection.
-- PDF merge, split, page extraction, page deletion, rotation, page numbering and text watermark.
-- PDF structural rewrite that returns an output only when the rewritten file is smaller. This is not deep PDF image/font compression.
-- JPG/PNG to PDF, image JPEG recompression, and local image OCR to text using Tesseract.js.
+- Conventional web interface; circular FileDock exists only in the desktop app.
+- Desktop FileDock supports category selection, file selection and drag/drop.
+- Shared local file category detection.
+- PDF merge, split, extract selected pages, remove selected pages, rotate, page numbering and text watermark.
+- Structural PDF rewrite/optimization. It only returns an output when the rewritten PDF is smaller; it is not deep image/font compression.
+- JPG/PNG to PDF, image JPEG recompression and local image-to-text OCR through Tesseract.js.
 - Native browser PDF preview.
-- GitHub Actions frontend checks and Windows native installer build job.
+- PDF processor integrity tests for merge, split, extract, remove, rotate, page numbering and watermark.
+- GitHub Actions verifies dependency installation, core typecheck, processor tests, web typecheck, Next.js production build and desktop frontend build.
+- Windows native Tauri MSI/NSIS build job is running in CI.
 
 ## Not yet implemented
 - OCR of scanned PDF pages and searchable PDF output.
-- Advanced PDF compression and image recompression within PDF pages.
+- Advanced PDF compression including recompressing embedded page images.
 - Office document conversion.
-- Page drag-reordering UI, annotation editor, true redaction, form editing, compare and repair.
-- Accessibility/security audit, signing and release process. PDF merge/split/extract/remove/rotate/number/watermark integrity self-tests have now been added to CI.
+- Drag-reorder UI, annotation editor, true redaction, form editing, compare and repair.
+- Accessibility/security audit, release signing and end-user installer testing.
 
-## Verification
-The earlier foundation CI run `49451587013` passed frontend checks. Expanded implementation run `49452350655` exposed malformed processor source and failed both the core check and Windows bundle build. The processor has since been rewritten to fix the malformed branches. A fresh CI run is required to verify this correction; do not treat the previous failed run as a release pass.
+## Latest verification
+GitHub Actions run `49452930364`: dependency install, core typecheck, PDF processor tests, web typecheck, web production build and desktop frontend build all passed. The native Windows installer job is still in progress and has not yet produced a verified installer artifact.
