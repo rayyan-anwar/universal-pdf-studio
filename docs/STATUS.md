@@ -11,7 +11,9 @@
 - Browser PDF preview.
 - PDF processor integrity tests for merge, split, extract, remove, reorder (including invalid-order rejection), rotate, page numbering and watermark.
 - Rust native command tests reject empty and malformed PDF input; Windows CI runs `cargo test`.
-- CI checks dependency installation, PDF-core typecheck/tests, web typecheck/production build and desktop frontend build.\n- Web UI now includes visible keyboard focus styles, 44px button targets, narrow-screen layout safeguards and reduced-motion handling. This is an initial accessibility improvement, not a completed WCAG audit.\n- Image classification accepts common image extensions even when the browser supplies no MIME type; OCR language input is restricted to English (`eng`) and Hindi (`hin`), and JPEG quality rejects non-finite values.
+- CI checks dependency installation, PDF-core typecheck/tests, web typecheck/production build and desktop frontend build.
+- Web UI now includes visible keyboard focus styles, 44px button targets, narrow-screen layout safeguards and reduced-motion handling. This is an initial accessibility improvement, not a completed WCAG audit.
+- Image classification accepts common image extensions even when the browser supplies no MIME type; OCR language input is restricted to English (`eng`) and Hindi (`hin`), and JPEG quality rejects non-finite values.
 
 ## Not implemented yet
 - Scanned-PDF OCR and searchable PDF output (image OCR currently uses Tesseract.js; no Python runtime is used).
