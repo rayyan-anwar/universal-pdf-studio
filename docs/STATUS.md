@@ -3,21 +3,27 @@
 ## Verified implemented
 - Conventional web interface; circular FileDock is desktop-only.
 - Desktop FileDock category selection, file selection and drag/drop.
+- Native desktop PDF inspection is implemented in Rust with `lopdf`; the desktop UI invokes the Rust command to validate selected PDFs and report page count and file size.
 - Shared local file detection for PDF, images, Word, spreadsheets, presentations, text, archives and other files.
 - PDF merge, split, extract selected pages, remove selected pages, reorder pages by a validated full sequence, rotate, page numbering and text watermark.
 - Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
 - JPG/PNG to PDF, JPEG recompression with quality control, and image-to-text OCR using Tesseract.js.
 - Browser PDF preview.
 - PDF processor integrity tests for merge, split, extract, remove, reorder (including invalid-order rejection), rotate, page numbering and watermark.
+- Rust native command tests reject empty and malformed PDF input; Windows CI runs `cargo test`.
 - CI checks dependency installation, PDF-core typecheck/tests, web typecheck/production build and desktop frontend build.
 
 ## Not implemented yet
-- Scanned-PDF OCR and searchable PDF output.
+- Scanned-PDF OCR and searchable PDF output (image OCR currently uses Tesseract.js; no Python runtime is used).
 - Advanced PDF compression (embedded images/fonts) and PDF-to-image export.
 - Word, Excel and PowerPoint conversion.
 - Page thumbnails/reordering, annotations, signatures, form editing, true irreversible redaction, encryption, comparison and repair.
 - Batch ZIP workflows, accessibility/security audit, offline OCR asset packaging, release signing and end-user installer testing.
 - Windows installer artifact is now built and uploaded by run #45. A real install/launch smoke test and signed public release are still pending.
+
+## Implementation language
+- No Python runtime or Python processing scripts are used by this project.
+- Web interface and browser-local processing remain TypeScript because they execute in the browser; native desktop PDF inspection is Rust. Future native PDF processing should be added to the Rust backend rather than introducing Python.
 
 ## Verification
 - Run #45 (49482959561): all core checks and Windows installer packaging passed; the workflow uploaded one Windows installer artifact (about 4.97 MB). Artifact expires 2027-03-15.
