@@ -5,12 +5,12 @@
 - Desktop FileDock category selection, file selection and drag/drop.
 - Native desktop PDF inspection is implemented in Rust with `lopdf`; the desktop UI invokes the Rust command to validate selected PDFs and report page count and file size.
 - Shared local file detection for PDF, images, Word, spreadsheets, presentations, text, archives and other files.
-- PDF merge, split, extract selected pages, remove selected pages, reorder pages by a validated full sequence, rotate, page numbering and text watermark.
+- PDF merge, split (including multiple PDFs in one batch), extract selected pages, remove selected pages, reorder pages by a validated full sequence, rotate all or selected pages, page numbering, text watermark and standard PDF info-metadata cleanup.
 - Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
 - JPG/PNG to PDF, JPEG recompression with quality control, and image-to-text OCR using Tesseract.js.
 - Browser PDF preview.
-- PDF processor integrity tests for merge, split, extract, remove, reorder (including invalid-order rejection), rotate, page numbering and watermark.
-- Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters.
+- PDF processor integrity tests for merge, single/batch split, extract, remove, reorder (including invalid-order rejection), all/selected-page rotation, metadata cleanup, page numbering and watermark.
+- Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters. Metadata cleanup clears standard PDF Info fields; it does not claim to remove XMP metadata or embedded file attachments.
 - Multi-file outputs are packaged into a ZIP archive in both web and desktop apps, with duplicate filename handling and ZIP integrity tests.
 - Rust native command tests reject empty and malformed PDF input; Windows CI runs `cargo test`.
 - CI checks dependency installation, PDF-core typecheck/tests, web typecheck/production build and desktop frontend build.
@@ -21,7 +21,7 @@
 - Scanned-PDF OCR and searchable PDF output (image OCR currently uses Tesseract.js; no Python runtime is used).
 - Advanced PDF compression (embedded images/fonts) and PDF-to-image export.
 - Word, Excel and PowerPoint conversion.
-- Page thumbnails/reordering, annotations, signatures, form editing, true irreversible redaction, encryption, comparison and repair.
+- Visual page thumbnails/drag-reordering, annotations, signatures, form editing, true irreversible redaction, encryption, comparison and repair.
 - Mixed-category queued batch workflows, accessibility/security audit, offline OCR asset packaging, release signing and end-user installer testing.
 - Windows installer artifact is now built and uploaded by run #45. A real install/launch smoke test and signed public release are still pending.
 
