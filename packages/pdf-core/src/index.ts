@@ -34,7 +34,7 @@ export async function processFiles(operation:string,files:File[]):Promise<Proces
  if(operation==="image-to-pdf"){
   const out=await PDFDocument.create();
   for(const file of files){const bytes=await file.arrayBuffer();const image=/\.png$/i.test(file.name)||file.type==="image/png"?await out.embedPng(bytes):/\.jpe?g$/i.test(file.name)||file.type==="image/jpeg"?await out.embedJpg(bytes):null;if(!image) throw new Error("Unsupported image: "+file.name+". Use JPG or PNG.");const page=out.addPage([image.width,image.height]);page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});}
-  return [{name:"images.pdf",blob:new Blob([await out.save()],{type:"application/pdf"})}];
+  return [{name:"images.pdf",blob:pdfBlob(await out.save())}];
  }
  throw new Error("This operation is not implemented yet.");
 }
