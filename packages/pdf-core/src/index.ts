@@ -44,7 +44,7 @@ const operations: Operation[] = [
   { id: "reorder", label: "Reorder pages", description: "Arrange pages in a custom order.", category: "pdf" },
   { id: "rotate", label: "Rotate all pages", description: "Rotate every page by 90 degrees.", category: "pdf" },
   { id: "rotate-selected", label: "Rotate selected pages", description: "Rotate only the pages you specify by 90 degrees.", category: "pdf" },
-  { id: "clean-metadata", label: "Clear PDF metadata", description: "Clear standard PDF info fields such as title, author, dates and keywords.", category: "pdf" },
+  { id: "clean-metadata", label: "Clear PDF metadata", description: "Clear user-set title, author, subject and keyword fields from the PDF Info dictionary.", category: "pdf" },
   { id: "page-numbers", label: "Add page numbers", description: "Stamp page numbers onto every page.", category: "pdf" },
   { id: "watermark", label: "Add watermark", description: "Add a text watermark to every page.", category: "pdf" },
   { id: "optimize", label: "Optimize PDF", description: "Rewrite PDF structure and compare output size.", category: "pdf" },
@@ -177,12 +177,12 @@ export async function processFiles(operation: string, files: File[], options: Pr
       if (infoRef) {
         const info = source.context.lookup(infoRef);
         if (info instanceof PDFDict) {
-          for (const key of ["Title", "Author", "Subject", "Keywords", "Creator", "Producer", "CreationDate", "ModDate"]) {
+          for (const key of ["Title", "Author", "Subject", "Keywords"]) {
             info.delete(PDFName.of(key));
           }
         }
       }
-      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-metadata-cleaned.pdf", blob: pdfBlob(await source.save({ updateMetadata: false })) }];
+      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-metadata-cleaned.pdf", blob: pdfBlob(await source.save()) }];
     }
     if (operation === "extract" || operation === "remove-pages") {
       const selected = parsePages(options.pages, pages.length);
