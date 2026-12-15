@@ -22,3 +22,22 @@ jobs:
       - run: pnpm --filter @ups/web typecheck
       - run: pnpm --filter @ups/web build
       - run: pnpm --filter @ups/desktop build
+
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm --filter @ups/desktop build:desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universal-pdf-studio-windows-installers
+          path: apps/desktop/src-tauri/target/release/bundle/**/*
+          if-no-files-found: error
