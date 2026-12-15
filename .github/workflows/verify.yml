@@ -19,6 +19,7 @@ jobs:
           node-version: 22
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm --filter @ups/pdf-core typecheck
+      - run: pnpm --filter @ups/pdf-core test
       - run: pnpm --filter @ups/web typecheck
       - run: pnpm --filter @ups/web build
       - run: pnpm --filter @ups/desktop build
