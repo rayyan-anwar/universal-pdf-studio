@@ -1,13 +1,13 @@
 "use client";
 import {useState} from "react";
-import {detectCategory,getOperations,processFiles,type ProcessedFile,type ProcessOptions} from "@ups/pdf-core";
-function saveFiles(files:ProcessedFile[]){for(const file of files){const url=URL.createObjectURL(file.blob);const a=document.createElement("a");a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}}
+import {detectCategory,getOperations,processFiles,packageProcessedFiles,type ProcessedFile,type ProcessOptions} from "@ups/pdf-core";
+async function saveFiles(files:ProcessedFile[]){const packaged=await packageProcessedFiles(files);for(const file of packaged){const url=URL.createObjectURL(file.blob);const a=document.createElement("a");a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}}
 export default function Home(){
  const [files,setFiles]=useState<File[]>([]);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [preview,setPreview]=useState("");
  const category=files[0]?detectCategory(files[0]):null;const operations=category?getOperations(category):[];
  function add(list:FileList|null){if(list){setFiles(Array.from(list));setMessage("");setPreview("");}}
  async function run(id:string){let options:ProcessOptions={};if(id==="extract"||id==="remove-pages"||id==="reorder"){const value=window.prompt(id==="reorder"?"Enter every page number in the desired order (example: 3,1,2):":"Enter page numbers, separated by commas (example: 1,3,5):");if(!value)return;options.pages=value.split(",").map(v=>Number(v.trim()));}if(id==="watermark"){options.text=window.prompt("Watermark text:","CONFIDENTIAL")??"CONFIDENTIAL";if(!options.text.trim())return;}if(id==="image-compress"){const value=window.prompt("JPEG quality from 35 to 92. Default 78:","78");if(value===null)return;options.quality=Number(value)/100;}if(id==="ocr-image"){options.text=window.prompt("OCR language code (eng or hin):","eng")||"eng";}
- setBusy(true);setMessage("");try{const result=await processFiles(id,files,options);saveFiles(result);setMessage("Created "+result.length+" file(s).");}catch(e){setMessage(e instanceof Error?e.message:"Could not process these files.");}finally{setBusy(false);}}
+ setBusy(true);setMessage("");try{const result=await processFiles(id,files,options);await saveFiles(result);setMessage(result.length>1?"Created a ZIP archive containing "+result.length+" files.":"Created 1 file.");}catch(e){setMessage(e instanceof Error?e.message:"Could not process these files.");}finally{setBusy(false);}}
  function showPreview(){if(!files[0]||detectCategory(files[0])!=="pdf")return;setPreview(URL.createObjectURL(files[0]));}
  return <main className="shell"><header><span className="brand"><b>∞</b> Universal PDF Studio</span><nav className="nav">All tools　 How it works　 Privacy</nav></header>
  <section className="hero"><div className="eyebrow">DOCUMENTS, HANDLED SIMPLY</div><h1>Everything you need to work with documents.</h1><p>Choose a file and get the tools that actually support its format.</p>
