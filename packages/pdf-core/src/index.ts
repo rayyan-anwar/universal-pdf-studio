@@ -44,7 +44,7 @@ const operations: Operation[] = [
   { id: "reorder", label: "Reorder pages", description: "Arrange pages in a custom order.", category: "pdf" },
   { id: "rotate", label: "Rotate all pages", description: "Rotate every page by 90 degrees.", category: "pdf" },
   { id: "rotate-selected", label: "Rotate selected pages", description: "Rotate only the pages you specify by 90 degrees.", category: "pdf" },
-  { id: "clean-metadata", label: "Remove document metadata", description: "Clear title, author, keywords and embedded document metadata.", category: "pdf" },
+  { id: "clean-metadata", label: "Clear PDF metadata", description: "Clear standard PDF info fields such as title, author, dates and keywords.", category: "pdf" },
   { id: "page-numbers", label: "Add page numbers", description: "Stamp page numbers onto every page.", category: "pdf" },
   { id: "watermark", label: "Add watermark", description: "Add a text watermark to every page.", category: "pdf" },
   { id: "optimize", label: "Optimize PDF", description: "Rewrite PDF structure and compare output size.", category: "pdf" },
