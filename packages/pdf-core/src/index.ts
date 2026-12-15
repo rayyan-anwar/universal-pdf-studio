@@ -1,5 +1,6 @@
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
 import { createWorker } from "tesseract.js";
+import { zipSync } from "fflate";
 
 export type FileCategory = "pdf" | "image" | "word" | "spreadsheet" | "presentation" | "text" | "archive" | "other";
 export type FileHint = { name: string; type?: string };
@@ -189,4 +190,22 @@ export async function processFiles(operation: string, files: File[], options: Pr
     return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-optimized.pdf", blob: optimized }];
   }
   throw new Error("This operation is not implemented yet.");
+}
+
+
+export async function packageProcessedFiles(files: ProcessedFile[]): Promise<ProcessedFile[]> {
+  if (files.length <= 1) return files;
+  const entries: Record<string, Uint8Array> = {};
+  for (const file of files) {
+    const safeName = file.name.replace(/[\\\\/:*?"<>|]/g, "_").slice(0, 180) || "output";
+    let name = safeName;
+    let suffix = 2;
+    while (Object.hasOwn(entries, name)) {
+      const dot = safeName.lastIndexOf(".");
+      name = dot > 0 ? safeName.slice(0, dot) + " (" + suffix++ + ")" + safeName.slice(dot) : safeName + " (" + suffix++ + ")";
+    }
+    entries[name] = new Uint8Array(await file.blob.arrayBuffer());
+  }
+  const archive = zipSync(entries, { level: 6 });
+  return [{ name: "universal-pdf-studio-output.zip", blob: new Blob([archive], { type: "application/zip" }) }];
 }
