@@ -6,8 +6,8 @@
   "scripts": {
     "dev:web": "pnpm --filter @ups/web dev",
     "build:web": "pnpm --filter @ups/web build",
-    "dev:desktop": "pnpm --filter @ups/desktop dev",
-    "build:desktop": "pnpm --filter @ups/desktop build"
+    "dev:desktop": "pnpm --filter @ups/desktop dev:desktop",
+    "build:desktop": "pnpm --filter @ups/desktop build:desktop"
   },
   "devDependencies": {
     "typescript": "^5.7.3"
