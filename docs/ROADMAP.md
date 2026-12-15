@@ -1,20 +1,25 @@
 # Development roadmap
 
 ## P0 Foundation
-- [x] Confirm web and desktop are separate experiences.
-- [x] Establish shared file category and operation model.
-- [ ] CI, lint, typecheck and accessibility checks.
+- [x] Separate conventional web workspace and desktop-only circular FileDock.
+- [x] Shared file classification and processing package.
+- [x] GitHub Actions workflow for typecheck and builds (a passing run is still pending).
+- [ ] Accessibility and responsive-device audit.
 
 ## P1 Core PDF
-- [ ] PDF parsing and preview.
-- [ ] Merge, split, extract, rotate and reorder pages.
-- [ ] Automated output-integrity tests.
+- [x] PDF merge.
+- [x] PDF split into one file per page.
+- [x] Rotate all pages.
+- [ ] PDF parsing and visual preview.
+- [ ] Extract selected page ranges, reorder and delete pages.
+- [ ] Automated PDF output-integrity tests.
 
 ## P2 Compression and conversion
-- [ ] Image recompression and quality controls.
-- [ ] PDF optimization with measurable before/after sizes.
-- [ ] PDF/image conversion.
-- [ ] Office conversion engine evaluation.
+- [x] JPG/PNG to PDF.
+- [ ] Image recompression with quality controls and measured size comparison.
+- [ ] PDF compression with measured before/after size reduction.
+- [ ] PDF pages to images.
+- [ ] Office conversion engine evaluation and implementation.
 
 ## P3 Editing and security
 - [ ] Annotation and overlay editor.
@@ -28,6 +33,8 @@
 - [ ] Optional AI with explicit consent.
 
 ## P5-P7
-- Batch workflows, forms, comparison, repair, privacy/security audit, cross-browser tests, Windows installer, macOS packaging and release.
+- [ ] Batch workflows, forms, comparison and repair.
+- [ ] Privacy/security audit and cross-browser tests.
+- [ ] Windows installer, macOS packaging and release.
 
-A feature is complete only after implementation and tests pass.
+A feature is complete only after implementation and output tests pass. Do not expose placeholder tools as working features.
