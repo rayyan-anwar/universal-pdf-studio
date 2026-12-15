@@ -1,23 +1,27 @@
 # Implementation status
 
-## Implemented
-- Conventional web interface; circular FileDock exists only in the desktop app.
-- Desktop FileDock supports category selection, file selection and drag/drop.
-- Shared local file category detection.
+## Verified implemented
+- Conventional web interface; circular FileDock is desktop-only.
+- Desktop FileDock category selection, file selection and drag/drop.
+- Shared local file detection for PDF, images, Word, spreadsheets, presentations, text, archives and other files.
 - PDF merge, split, extract selected pages, remove selected pages, rotate, page numbering and text watermark.
-- Structural PDF rewrite/optimization. It only returns an output when the rewritten PDF is smaller; it is not deep image/font compression.
-- JPG/PNG to PDF, image JPEG recompression and local image-to-text OCR through Tesseract.js.
-- Native browser PDF preview.
+- Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
+- JPG/PNG to PDF, JPEG recompression with quality control, and image-to-text OCR using Tesseract.js.
+- Browser PDF preview.
 - PDF processor integrity tests for merge, split, extract, remove, rotate, page numbering and watermark.
-- GitHub Actions verifies dependency installation, core typecheck, processor tests, web typecheck, Next.js production build and desktop frontend build.
-- Windows native Tauri MSI/NSIS build is configured in CI. The first native build exposed a missing Windows icon; a source SVG and CI icon-generation step have now been added.
+- CI checks dependency installation, PDF-core typecheck/tests, web typecheck/production build and desktop frontend build.
 
-## Not yet implemented
-- OCR of scanned PDF pages and searchable PDF output.
-- Advanced PDF compression including recompressing embedded page images.
-- Office document conversion.
-- Drag-reorder UI, annotation editor, true redaction, form editing, compare and repair.
-- Accessibility/security audit, release signing and end-user installer testing.
+## Not implemented yet
+- Scanned-PDF OCR and searchable PDF output.
+- Advanced PDF compression (embedded images/fonts) and PDF-to-image export.
+- Word, Excel and PowerPoint conversion.
+- Page thumbnails/reordering, annotations, signatures, form editing, true irreversible redaction, encryption, comparison and repair.
+- Batch ZIP workflows, accessibility/security audit, offline OCR asset packaging, release signing and end-user installer testing.
+- Windows installer is not yet verified. The Windows native executable compiled in run #42, but MSI packaging failed to locate its ICO icon. Run #43 includes an explicit icon list in Tauri configuration and is the current verification attempt.
 
-## Latest verification
-GitHub Actions run `49452930364`: dependency install, core typecheck, PDF processor tests, web typecheck, web production build and desktop frontend build passed. The Windows native build failed because `icons/icon.ico` was missing. Commit `0db8b9e` adds automatic platform-icon generation from `icons/app-icon.svg`; this fix still needs a fresh Windows CI run before an installer can be called verified.
+## Verification
+- Run #42 (49482265864): all cross-platform checks passed; Windows native executable compiled, but MSI packaging failed with "Couldn't find a .ico icon". NSIS setup generation had started, but the overall build failed and artifact upload was skipped.
+- Run #43 (49482898806): re-runs checks and Windows packaging with the Tauri bundle icon paths explicitly configured. Awaiting completion.
+- The icon generation step creates platform assets from apps/desktop/src-tauri/icons/app-icon.svg.
+
+A build is not a release until installer packaging, artifact upload, and a real install/launch smoke test all succeed.
