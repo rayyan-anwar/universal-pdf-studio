@@ -16,19 +16,20 @@ const operations:Operation[]=[
 ];
 export const getOperations=(category:FileCategory)=>operations.filter(item=>item.category===category);
 export type ProcessedFile={name:string;blob:Blob};
+function pdfBlob(bytes:Uint8Array):Blob{const copy=new Uint8Array(bytes.length);copy.set(bytes);return new Blob([copy.buffer],{type:"application/pdf"});}
 export async function processFiles(operation:string,files:File[]):Promise<ProcessedFile[]> {
  if(!files.length) throw new Error("Choose at least one file.");
  if(operation==="merge"){
   if(files.length<2) throw new Error("Select at least two PDF files to merge.");
   const out=await PDFDocument.create();
   for(const file of files){if(detectCategory(file)!=="pdf") throw new Error(file.name+" is not a PDF.");const source=await PDFDocument.load(await file.arrayBuffer());(await out.copyPages(source,source.getPageIndices())).forEach(page=>out.addPage(page));}
-  return [{name:"merged.pdf",blob:new Blob([await out.save()],{type:"application/pdf"})}];
+  return [{name:"merged.pdf",blob:pdfBlob(await out.save())}];
  }
  if(operation==="split"||operation==="rotate"){
   if(files.length!==1||detectCategory(files[0])!=="pdf") throw new Error("Choose exactly one PDF file.");
   const source=await PDFDocument.load(await files[0].arrayBuffer());
-  if(operation==="rotate"){source.getPages().forEach(page=>page.setRotation(degrees((page.getRotation().angle+90)%360)));return [{name:files[0].name.replace(/\.pdf$/i,"")+"-rotated.pdf",blob:new Blob([await source.save()],{type:"application/pdf"})}];}
-  const output:ProcessedFile[]=[];for(const index of source.getPageIndices()){const single=await PDFDocument.create();const [page]=await single.copyPages(source,[index]);single.addPage(page);output.push({name:files[0].name.replace(/\.pdf$/i,"")+"-page-"+(index+1)+".pdf",blob:new Blob([await single.save()],{type:"application/pdf"})});}return output;
+  if(operation==="rotate"){source.getPages().forEach(page=>page.setRotation(degrees((page.getRotation().angle+90)%360)));return [{name:files[0].name.replace(/\.pdf$/i,"")+"-rotated.pdf",blob:pdfBlob(await source.save())}];}
+  const output:ProcessedFile[]=[];for(const index of source.getPageIndices()){const single=await PDFDocument.create();const [page]=await single.copyPages(source,[index]);single.addPage(page);output.push({name:files[0].name.replace(/\.pdf$/i,"")+"-page-"+(index+1)+".pdf",blob:pdfBlob(await single.save())});}return output;
  }
  if(operation==="image-to-pdf"){
   const out=await PDFDocument.create();
