@@ -30,6 +30,7 @@
 - Web interface and browser-local processing remain TypeScript because they execute in the browser; native desktop PDF inspection is Rust. Future native PDF processing should be added to the Rust backend rather than introducing Python.
 
 ## Verification
+- Run #58 (49544992704): frontend/core checks and Rust tests passed; Windows native packaging completed and uploaded a 5.26 MB artifact (artifact ID 16881962950). This run predates the latest ZIP packaging and page-validation changes, which still require fresh CI verification.
 - Run #45 (49482959561): all core checks and Windows installer packaging passed; the workflow uploaded one Windows installer artifact (about 4.97 MB). Artifact expires 2027-03-15.
 - Run #45 commit: `ef195a17fe56dd387157d84bb5ac86bfa69c80a3`.
 - The CI build does not replace an end-user install/launch test on a clean Windows machine.
