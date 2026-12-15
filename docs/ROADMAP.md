@@ -3,7 +3,7 @@
 ## P0 Foundation
 - [x] Separate conventional web workspace and desktop-only circular FileDock.
 - [x] Shared file classification and processing package.
-- [x] GitHub Actions workflow for typecheck and builds (a passing run is still pending).
+- [x] GitHub Actions workflow; latest dependency, typecheck and frontend build checks passed.
 - [ ] Accessibility and responsive-device audit.
 
 ## P1 Core PDF
