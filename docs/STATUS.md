@@ -1,15 +1,23 @@
 # Implementation status
 
-Milestone: initial P0 scaffold committed to `main`.
+Milestone: P0 foundation plus first local-processing slice committed to `main`.
 
-- [x] Repository and workspace foundation
+- [x] Repository and pnpm workspace foundation
 - [x] Conventional web interface shell (no circular launcher)
-- [x] Separate desktop shell with circular FileDock prototype
+- [x] Separate desktop shell with circular FileDock
 - [x] Shared file category detection and operation metadata
-- [x] Product roadmap, architecture and security baseline
-- [ ] Dependency installation and automated build verification
-- [ ] Real PDF processing engines
-- [ ] OCR, Office conversion and AI
-- [ ] Desktop installer and production deployment
+- [x] PDF merge (multiple files, selected order)
+- [x] PDF split (one output per page)
+- [x] PDF page rotation
+- [x] JPG/PNG to PDF
+- [x] Browser and desktop UIs call the shared local processing package
+- [x] GitHub Actions verification workflow added
+- [ ] Successful CI run and typecheck/build verification
+- [ ] PDF compression with measured size reduction
+- [ ] OCR
+- [ ] PDF preview, page reorder/delete, annotations and form editing
+- [ ] Office document conversion
+- [ ] Windows installer build and end-to-end installer test
+- [ ] Release hardening and accessibility audit
 
-The current UI is a starter prototype. Selecting an operation does not yet execute document processing. No completion percentage is assigned until builds and feature tests are run.
+All implemented PDF operations run in the browser/desktop process; no remote upload is performed. The UI does not advertise unimplemented OCR, compression or Office conversion. The initial CI attempt failed before dependency installation because the pnpm version was declared twice; the workflow has since been corrected to use the exact package-manager pin. A fresh successful run is still required before calling the build verified.
