@@ -16,6 +16,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Extract selected pages and remove selected pages.
 - [x] Page numbering and text watermark.
 - [x] Browser PDF preview.
+- [x] Reorder pages by entering a complete page-number sequence (validated and tested).
 - [ ] Page thumbnails and drag-reorder UI.
 - [ ] Automated malformed/encrypted/large-file regression coverage.
 
