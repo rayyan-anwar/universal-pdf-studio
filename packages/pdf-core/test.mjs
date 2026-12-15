@@ -13,6 +13,7 @@ const readPages = async file => (await PDFDocument.load(await file.blob.arrayBuf
 assert.equal(detectCategory({ name: "report.pdf" }), "pdf");
 assert.equal(detectCategory({ name: "photo.jpeg" }), "image");
 assert.equal(getOperations("pdf").some(op => op.id === "extract"), true);
+assert.equal(getOperations("pdf").some(op => op.id === "clean-metadata"), true);
 
 const batch = await packageProcessedFiles([
   { name: "first.txt", blob: new Blob(["first"]) },
@@ -26,6 +27,9 @@ assert.equal(new TextDecoder().decode(zipEntries["first (2).txt"]), "second");
 const three = await makePdf(3);
 const split = await processFiles("split", [three]);
 assert.equal(split.length, 3);
+const splitBatch = await processFiles("split", [three, await makePdf(2, "second.pdf")]);
+assert.equal(splitBatch.length, 5);
+assert.ok(splitBatch.some(file => file.name === "second-page-2.pdf"));
 assert.deepEqual(await Promise.all(split.map(async item => (await PDFDocument.load(await item.blob.arrayBuffer())).getPageCount())), [1, 1, 1]);
 
 const extracted = await processFiles("extract", [three], { pages: [1, 3] });
@@ -46,6 +50,26 @@ await assert.rejects(() => processFiles("watermark", [three], { text: "x".repeat
 
 const rotated = await processFiles("rotate", [three]);
 assert.equal(await readPages(rotated[0]), 3);
+const selectiveSource = await PDFDocument.create();
+for (let i = 0; i < 3; i++) selectiveSource.addPage();
+const selectiveFile = new File([await selectiveSource.save()], "selective.pdf", { type: "application/pdf" });
+const selective = await processFiles("rotate-selected", [selectiveFile], { pages: [2] });
+const selectivePdf = await PDFDocument.load(await selective[0].blob.arrayBuffer());
+assert.deepEqual(selectivePdf.getPages().map(page => page.getRotation().angle), [0, 90, 0]);
+await assert.rejects(() => processFiles("rotate-selected", [selectiveFile], { pages: [4] }), /between 1 and 3/);
+const tagged = await PDFDocument.create();
+tagged.addPage();
+tagged.setTitle("Private title");
+tagged.setAuthor("Private author");
+tagged.setKeywords(["private", "confidential"]);
+tagged.setCreator("Test creator");
+const taggedFile = new File([await tagged.save()], "private.pdf", { type: "application/pdf" });
+const cleaned = await processFiles("clean-metadata", [taggedFile]);
+const cleanedPdf = await PDFDocument.load(await cleaned[0].blob.arrayBuffer());
+assert.equal(cleanedPdf.getTitle(), undefined);
+assert.equal(cleanedPdf.getAuthor(), undefined);
+assert.deepEqual(cleanedPdf.getKeywords(), []);
+assert.equal(cleanedPdf.getCreator(), undefined);
 const merged = await processFiles("merge", [await makePdf(1, "a.pdf"), await makePdf(2, "b.pdf")]);
 assert.equal(await readPages(merged[0]), 3);
 const numbered = await processFiles("page-numbers", [three]);
