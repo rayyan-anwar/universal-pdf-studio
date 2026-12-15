@@ -14,7 +14,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] PDF merge.
 - [x] PDF split into one file per page.
 - [x] Rotate all pages and selected pages.
-- [x] Clear standard PDF info metadata (title, author, subject, keywords, creator, producer and dates).
+- [x] Clear user-set PDF Info fields (title, author, subject and keywords).
 - [x] Extract selected pages and remove selected pages.
 - [x] Page numbering and text watermark.
 - [x] Browser PDF preview.
