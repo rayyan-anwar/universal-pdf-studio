@@ -29,6 +29,10 @@ const reordered = await processFiles("reorder", [reorderFile], { pages: [3, 1, 2
 const reorderedPdf = await PDFDocument.load(await reordered[0].blob.arrayBuffer());
 assert.deepEqual(reorderedPdf.getPages().map(page => page.getWidth()), [300, 100, 200]);
 await assert.rejects(() => processFiles("reorder", [reorderFile], { pages: [1, 1, 3] }), /every page number exactly once/);
+await assert.rejects(() => processFiles("extract", [three], { pages: [1, 99] }), /between 1 and 3/);
+await assert.rejects(() => processFiles("remove-pages", [three], { pages: [2, 2] }), /Do not repeat page numbers/);
+await assert.rejects(() => processFiles("extract", [three], { pages: [] }), /Enter valid page numbers/);
+await assert.rejects(() => processFiles("watermark", [three], { text: "x".repeat(121) }), /120 characters or fewer/);
 
 const rotated = await processFiles("rotate", [three]);
 assert.equal(await readPages(rotated[0]), 3);
