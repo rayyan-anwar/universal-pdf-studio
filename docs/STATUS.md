@@ -1,27 +1,22 @@
 # Implementation status
 
-Milestone: foundation and first local-processing release slice committed to `main`.
+## Implemented
+- Web app remains a conventional website; circular FileDock is desktop-only.
+- Desktop FileDock supports category selection and drag/drop onto category targets.
+- Shared local file classification.
+- PDF merge, split, extract selected pages, remove selected pages, rotate, page numbering and text watermark.
+- Structural PDF rewrite/optimization; returns an output only if the resulting file is smaller. This is not equivalent to deep image/font recompression.
+- JPG/PNG to PDF, JPEG image recompression, and local image OCR to text using Tesseract.js.
+- Browser-native PDF preview.
+- CI workflow checks dependency install, TypeScript, web production build and desktop frontend build.
+- Windows native Tauri MSI/NSIS build job added; installer result not yet verified.
 
-- [x] pnpm workspace and shared package
-- [x] Conventional web interface (no circular launcher)
-- [x] Desktop interface with circular FileDock
-- [x] File category detection and compatible operation listing
-- [x] Drop files on desktop FileDock categories
-- [x] PDF merge
-- [x] PDF split into one PDF per page
-- [x] Rotate all PDF pages
-- [x] JPG/PNG to PDF
-- [x] Shared local processing used by web and desktop
-- [x] GitHub Actions install, shared-core typecheck, web typecheck, web production build and desktop Vite build
-- [ ] PDF preview and selected page reorder/delete
-- [ ] PDF compression with measured size reduction
-- [ ] OCR and searchable PDF
-- [ ] PDF-to-image and Office conversion
-- [ ] Annotation/editor, watermark and page numbering
-- [ ] Automated output-integrity tests
-- [ ] Windows MSI/NSIS installer build and install test
-- [ ] Accessibility, security and release audit
+## Not yet implemented
+- OCR of scanned PDF pages (image OCR is implemented; PDF rasterization and OCR layer are not).
+- Advanced PDF compression with quality controls and robust size reduction.
+- Office document conversion.
+- Annotation editor, redaction, forms, compare and repair.
+- Full automated fixture tests, accessibility/security audit and release signing.
 
-Latest GitHub Actions verification completed successfully: run `49451587013`. This verifies dependency installation, TypeScript checks, the Next.js production build and the desktop Vite frontend build. It does not verify a native Tauri installer, PDF output quality across real-world files, OCR, compression or the unimplemented tools.
-
-Implemented operations process files in the local browser/WebView. No remote upload is performed by these operations. Unsupported tools are intentionally not advertised as available.
+## Verification
+Previously successful CI run: `49451587013` verified the earlier PDF foundation. The expanded OCR/page-management code and native Windows installer workflow require a fresh successful run before release claims.
