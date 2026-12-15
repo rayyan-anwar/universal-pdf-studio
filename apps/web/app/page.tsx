@@ -16,5 +16,5 @@ export default function Home(){
  {category==="pdf"&&<button className="tool" onClick={showPreview}>Preview PDF</button>}{preview&&<section><button onClick={()=>{URL.revokeObjectURL(preview);setPreview("");}}>Close preview</button><iframe title="PDF preview" src={preview} style={{width:"100%",height:650,border:"1px solid #ddd",borderRadius:16}}/></section>}
  {message&&<p role="status">{message}</p>}{busy&&<p>Processing locally…</p>}
  <h2>Local processing</h2><p>PDF merge, split, extract, remove pages, rotate, page numbering, watermark, structural optimization and JPG/PNG conversion or compression. Files are not uploaded.</p>
- <p style={{color:"#888",fontSize:12,marginTop:28}}>OCR, advanced PDF compression and Office conversion are not enabled yet. Structural optimization only returns a file when the rewritten PDF is smaller.</p></main>
+ <p style={{color:"#888",fontSize:12,marginTop:28}}>Scanned-PDF OCR, advanced PDF compression and Office conversion are not enabled yet. Image OCR is available. Structural optimization only returns a file when the rewritten PDF is smaller.</p></main>
 }
