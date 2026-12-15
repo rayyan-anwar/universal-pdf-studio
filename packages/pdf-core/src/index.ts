@@ -137,7 +137,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
       }
       const out = await PDFDocument.create();
       (await out.copyPages(source, order.map(n => n - 1))).forEach(page => out.addPage(page));
-      return [{ name: files[0].name.replace(/\\.pdf$/i, "") + "-reordered.pdf", blob: pdfBlob(await out.save()) }];
+      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-reordered.pdf", blob: pdfBlob(await out.save()) }];
     }
     if (operation === "rotate") {
       pages.forEach(page => page.setRotation(degrees((page.getRotation().angle + 90) % 360)));
