@@ -13,11 +13,13 @@ A feature is complete only after implementation and output tests pass. Do not ex
 ## P1 Core PDF
 - [x] PDF merge.
 - [x] PDF split into one file per page.
-- [x] Rotate all pages.
+- [x] Rotate all pages and selected pages.
+- [x] Clear standard PDF info metadata (title, author, subject, keywords, creator, producer and dates).
 - [x] Extract selected pages and remove selected pages.
 - [x] Page numbering and text watermark.
 - [x] Browser PDF preview.
 - [x] Reorder pages by entering a complete page-number sequence (validated and tested).
+- [x] Batch split multiple PDFs into individual page files with ZIP packaging.
 - [ ] Page thumbnails and drag-reorder UI.
 - [ ] Automated malformed/encrypted/large-file regression coverage.
 
