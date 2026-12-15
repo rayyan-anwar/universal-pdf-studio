@@ -50,7 +50,18 @@ export async function processFiles(operation:string,files:File[],options:Process
   for(const file of files){const bytes=await file.arrayBuffer();const image=/\.png$/i.test(file.name)||file.type==="image/png"?await out.embedPng(bytes):/\.jpe?g$/i.test(file.name)||file.type==="image/jpeg"?await out.embedJpg(bytes):null;if(!image)throw new Error("Unsupported image: "+file.name+". Use JPG or PNG.");const page=out.addPage([image.width,image.height]);page.drawImage(image,{x:0,y:0,width:image.width,height:image.height});}
   return [{name:"images.pdf",blob:pdfBlob(await out.save({useObjectStreams:true}))}];
  }
- if(operation==="ocr-image"){\n  const worker=await createWorker(options.text?.trim()||"eng");\n  try{const results=[];for(const file of files){if(!file.type.startsWith("image/"))throw new Error(file.name+" is not an image.");const result=await worker.recognize(file);results.push({name:file.name.replace(/\\.[^.]+$/,"")+".txt",blob:new Blob([result.data.text],{type:"text/plain;charset=utf-8"})});}return results;}finally{await worker.terminate();}\n }\n if(operation==="image-compress"){
+ if(operation==="ocr-image"){
+  const worker=await createWorker(options.text?.trim()||"eng");
+  try {
+   const results:ProcessedFile[]=[];
+   for(const file of files){
+    if(!file.type.startsWith("image/")) throw new Error(file.name+" is not an image.");
+    const result=await worker.recognize(file);
+    results.push({name:file.name.replace(/\.[^.]+$/,"")+".txt",blob:new Blob([result.data.text],{type:"text/plain;charset=utf-8"})});
+   }
+   return results;
+  } finally { await worker.terminate(); }
+ }
   const output:ProcessedFile[]=[];
   for(const file of files){if(!file.type.startsWith("image/"))throw new Error(file.name+" is not an image.");const bitmap=await createImageBitmap(file);const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Image canvas is unavailable.");ctx.drawImage(bitmap,0,0);bitmap.close();const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Image encoding failed.")),"image/jpeg",Math.min(.92,Math.max(.35,options.quality??.78))));output.push({name:file.name.replace(/\.[^.]+$/,"")+".jpg",blob});}
   return output;
