@@ -42,7 +42,9 @@ const operations: Operation[] = [
   { id: "extract", label: "Extract pages", description: "Save selected pages as a new PDF.", category: "pdf" },
   { id: "remove-pages", label: "Remove pages", description: "Remove selected pages from a PDF.", category: "pdf" },
   { id: "reorder", label: "Reorder pages", description: "Arrange pages in a custom order.", category: "pdf" },
-  { id: "rotate", label: "Rotate pages", description: "Rotate all pages by 90 degrees.", category: "pdf" },
+  { id: "rotate", label: "Rotate all pages", description: "Rotate every page by 90 degrees.", category: "pdf" },
+  { id: "rotate-selected", label: "Rotate selected pages", description: "Rotate only the pages you specify by 90 degrees.", category: "pdf" },
+  { id: "clean-metadata", label: "Remove document metadata", description: "Clear title, author, keywords and embedded document metadata.", category: "pdf" },
   { id: "page-numbers", label: "Add page numbers", description: "Stamp page numbers onto every page.", category: "pdf" },
   { id: "watermark", label: "Add watermark", description: "Add a text watermark to every page.", category: "pdf" },
   { id: "optimize", label: "Optimize PDF", description: "Rewrite PDF structure and compare output size.", category: "pdf" },
@@ -137,7 +139,21 @@ export async function processFiles(operation: string, files: File[], options: Pr
     return output;
   }
 
-  if (["split", "rotate", "extract", "remove-pages", "reorder", "page-numbers", "watermark", "optimize"].includes(operation)) {
+  if (["split", "rotate", "rotate-selected", "extract", "remove-pages", "reorder", "page-numbers", "watermark", "optimize", "clean-metadata"].includes(operation)) {
+    if (operation === "split") {
+      if (files.some(file => detectCategory(file) !== "pdf")) throw new Error("Select only PDF files to split.");
+      const output: ProcessedFile[] = [];
+      for (const file of files) {
+        const document = await PDFDocument.load(await file.arrayBuffer());
+        for (const index of document.getPageIndices()) {
+          const single = await PDFDocument.create();
+          const [page] = await single.copyPages(document, [index]);
+          single.addPage(page);
+          output.push({ name: file.name.replace(/\\.pdf$/i, "") + "-page-" + (index + 1) + ".pdf", blob: pdfBlob(await single.save()) });
+        }
+      }
+      return output;
+    }
     if (files.length !== 1 || detectCategory(files[0]) !== "pdf") throw new Error("Choose exactly one PDF file.");
     const source = await PDFDocument.load(await files[0].arrayBuffer());
     const pages = source.getPages();
