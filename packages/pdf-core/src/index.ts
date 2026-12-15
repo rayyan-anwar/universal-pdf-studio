@@ -56,6 +56,10 @@ function pdfBlob(bytes: Uint8Array): Blob {
   copy.set(bytes);
   return new Blob([copy.buffer], { type: "application/pdf" });
 }
+function isImageFile(file: File): boolean {
+  return file.type.startsWith("image/") || /\\.(jpe?g|png|webp|gif|tiff?)$/i.test(file.name);
+}
+
 function parsePages(pages: number[] | undefined, count: number): number[] {
   const result = [...new Set((pages ?? []).filter(n => Number.isInteger(n) && n >= 1 && n <= count))].sort((a, b) => a - b);
   if (!result.length) throw new Error("Enter valid page numbers, starting at 1.");
@@ -96,7 +100,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
     try {
       const results: ProcessedFile[] = [];
       for (const file of files) {
-        if (!file.type.startsWith("image/")) throw new Error(file.name + " is not an image.");
+        if (!isImageFile(file)) throw new Error(file.name + " is not an image.");
         const result = await worker.recognize(file);
         results.push({ name: file.name.replace(/\.[^.]+$/, "") + ".txt", blob: new Blob([result.data.text], { type: "text/plain;charset=utf-8" }) });
       }
@@ -118,7 +122,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
       if (!ctx) { bitmap.close(); throw new Error("Image canvas is unavailable."); }
       ctx.drawImage(bitmap, 0, 0);
       bitmap.close();
-      const quality = Math.min(.92, Math.max(.35, options.quality ?? .78));
+      const requestedQuality = options.quality ?? .78;\n      if (!Number.isFinite(requestedQuality)) throw new Error("Image quality must be a valid number.");\n      const quality = Math.min(.92, Math.max(.35, requestedQuality));
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("Image encoding failed.")), "image/jpeg", quality));
       output.push({ name: file.name.replace(/\.[^.]+$/, "") + ".jpg", blob });
     }
