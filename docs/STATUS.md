@@ -9,7 +9,9 @@
 - Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
 - JPG/PNG to PDF, JPEG recompression with quality control, and image-to-text OCR using Tesseract.js.
 - Browser PDF preview.
-- PDF processor integrity tests for merge, split, extract, remove, reorder (including invalid-order rejection), rotate, page numbering and watermark.\n- Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters.\n- Multi-file outputs are packaged into a ZIP archive in both web and desktop apps, with duplicate filename handling and ZIP integrity tests.
+- PDF processor integrity tests for merge, split, extract, remove, reorder (including invalid-order rejection), rotate, page numbering and watermark.
+- Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters.
+- Multi-file outputs are packaged into a ZIP archive in both web and desktop apps, with duplicate filename handling and ZIP integrity tests.
 - Rust native command tests reject empty and malformed PDF input; Windows CI runs `cargo test`.
 - CI checks dependency installation, PDF-core typecheck/tests, web typecheck/production build and desktop frontend build.
 - Web UI now includes visible keyboard focus styles, 44px button targets, narrow-screen layout safeguards and reduced-motion handling. This is an initial accessibility improvement, not a completed WCAG audit.
