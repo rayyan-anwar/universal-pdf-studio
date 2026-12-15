@@ -96,7 +96,9 @@ export async function processFiles(operation: string, files: File[], options: Pr
   }
 
   if (operation === "ocr-image") {
-    const worker = await createWorker(options.text?.trim() || "eng");
+    const language = (options.text?.trim() || "eng").toLowerCase();
+    if (!["eng", "hin"].includes(language)) throw new Error("OCR language must be eng or hin.");
+    const worker = await createWorker(language);
     try {
       const results: ProcessedFile[] = [];
       for (const file of files) {
