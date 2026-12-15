@@ -29,7 +29,8 @@ const operations:Operation[]=[
  {id:"watermark",label:"Add watermark",description:"Add a text watermark to every page.",category:"pdf"},
  {id:"optimize",label:"Optimize PDF",description:"Rewrite PDF structure and compare output size.",category:"pdf"},
  {id:"image-to-pdf",label:"Images to PDF",description:"Combine JPG and PNG images into a PDF.",category:"image"},
- {id:"image-compress",label:"Compress images",description:"Re-encode images as optimized JPEG files.",category:"image"},\n {id:"ocr-image",label:"OCR image",description:"Recognize text in an image and save it as a text file.",category:"image"}
+  {id:"image-compress",label:"Compress images",description:"Re-encode images as optimized JPEG files.",category:"image"},
+  {id:"ocr-image",label:"OCR image",description:"Recognize text in an image and save it as a text file.",category:"image"}
 ];
 export const getOperations=(category:FileCategory)=>operations.filter(item=>item.category===category);
 export type ProcessedFile={name:string;blob:Blob};
