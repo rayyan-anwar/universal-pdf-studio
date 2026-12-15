@@ -1,4 +1,4 @@
-import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName, degrees, rgb, StandardFonts } from "pdf-lib";
 import { createWorker } from "tesseract.js";
 import { zipSync } from "fflate";
 
@@ -173,14 +173,15 @@ export async function processFiles(operation: string, files: File[], options: Pr
       return [{ name: files[0].name.replace(/\.pdf$/i, "") + (operation === "rotate" ? "-rotated.pdf" : "-selected-rotated.pdf"), blob: pdfBlob(await source.save()) }];
     }
     if (operation === "clean-metadata") {
-      source.setTitle(undefined);
-      source.setAuthor(undefined);
-      source.setSubject(undefined);
-      source.setKeywords([]);
-      source.setCreator(undefined);
-      source.setProducer(undefined);
-      source.setCreationDate(undefined);
-      source.setModificationDate(undefined);
+      const infoRef = source.context.trailerInfo.Info;
+      if (infoRef) {
+        const info = source.context.lookup(infoRef);
+        if (info instanceof PDFDict) {
+          for (const key of ["Title", "Author", "Subject", "Keywords", "Creator", "Producer", "CreationDate", "ModDate"]) {
+            info.delete(PDFName.of(key));
+          }
+        }
+      }
       return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-metadata-cleaned.pdf", blob: pdfBlob(await source.save()) }];
     }
     if (operation === "extract" || operation === "remove-pages") {
