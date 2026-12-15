@@ -182,7 +182,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
           }
         }
       }
-      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-metadata-cleaned.pdf", blob: pdfBlob(await source.save()) }];
+      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-metadata-cleaned.pdf", blob: pdfBlob(await source.save({ updateMetadata: false })) }];
     }
     if (operation === "extract" || operation === "remove-pages") {
       const selected = parsePages(options.pages, pages.length);
