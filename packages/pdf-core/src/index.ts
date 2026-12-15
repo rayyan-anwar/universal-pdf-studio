@@ -40,6 +40,7 @@ const operations: Operation[] = [
   { id: "split", label: "Split PDF", description: "Save every page as a separate PDF.", category: "pdf" },
   { id: "extract", label: "Extract pages", description: "Save selected pages as a new PDF.", category: "pdf" },
   { id: "remove-pages", label: "Remove pages", description: "Remove selected pages from a PDF.", category: "pdf" },
+  { id: "reorder", label: "Reorder pages", description: "Arrange pages in a custom order.", category: "pdf" },
   { id: "rotate", label: "Rotate pages", description: "Rotate all pages by 90 degrees.", category: "pdf" },
   { id: "page-numbers", label: "Add page numbers", description: "Stamp page numbers onto every page.", category: "pdf" },
   { id: "watermark", label: "Add watermark", description: "Add a text watermark to every page.", category: "pdf" },
@@ -124,11 +125,20 @@ export async function processFiles(operation: string, files: File[], options: Pr
     return output;
   }
 
-  if (["split", "rotate", "extract", "remove-pages", "page-numbers", "watermark", "optimize"].includes(operation)) {
+  if (["split", "rotate", "extract", "remove-pages", "reorder", "page-numbers", "watermark", "optimize"].includes(operation)) {
     if (files.length !== 1 || detectCategory(files[0]) !== "pdf") throw new Error("Choose exactly one PDF file.");
     const source = await PDFDocument.load(await files[0].arrayBuffer());
     const pages = source.getPages();
 
+    if (operation === "reorder") {
+      const order = options.pages ?? [];
+      if (order.length !== pages.length || new Set(order).size !== pages.length || order.some(n => !Number.isInteger(n) || n < 1 || n > pages.length)) {
+        throw new Error("Enter every page number exactly once, in the desired order.");
+      }
+      const out = await PDFDocument.create();
+      (await out.copyPages(source, order.map(n => n - 1))).forEach(page => out.addPage(page));
+      return [{ name: files[0].name.replace(/\\.pdf$/i, "") + "-reordered.pdf", blob: pdfBlob(await out.save()) }];
+    }
     if (operation === "rotate") {
       pages.forEach(page => page.setRotation(degrees((page.getRotation().angle + 90) % 360)));
       return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-rotated.pdf", blob: pdfBlob(await source.save()) }];
