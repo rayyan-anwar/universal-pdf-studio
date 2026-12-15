@@ -6,7 +6,8 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Separate conventional web workspace and desktop-only circular FileDock.
 - [x] Shared file classification and processing package.
 - [x] CI for typechecks, processor tests and production frontend builds.
-- [ ] Full accessibility, responsive-device and keyboard-navigation audit.\n- [x] Initial keyboard focus, touch-target, narrow-screen and reduced-motion safeguards.
+- [ ] Full accessibility, responsive-device and keyboard-navigation audit.
+- [x] Initial keyboard focus, touch-target, narrow-screen and reduced-motion safeguards.
 - [ ] Privacy/security review and release documentation.
 
 ## P1 Core PDF
@@ -42,7 +43,8 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [ ] Offline language/worker asset packaging and OCR progress/cancellation.
 
 ## P5-P7
-- [x] Package multi-file processing results into a ZIP archive in both web and desktop apps, with duplicate-filename handling and archive integrity tests.\n- [ ] Batch workflows for mixed file types and queued processing.
+- [x] Package multi-file processing results into a ZIP archive in both web and desktop apps, with duplicate-filename handling and archive integrity tests.
+- [ ] Batch workflows for mixed file types and queued processing.
 - [ ] Compare and repair tools.
 - [ ] Cross-browser and cross-platform validation.
 - [ ] Signed Windows installer, macOS packaging and release.
