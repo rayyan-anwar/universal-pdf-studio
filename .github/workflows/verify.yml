@@ -36,6 +36,9 @@ jobs:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
       - run: pnpm install --no-frozen-lockfile
+      - name: Generate platform icons
+        working-directory: apps/desktop
+        run: pnpm exec tauri icon src-tauri/icons/app-icon.svg
       - run: pnpm --filter @ups/desktop build:desktop
       - uses: actions/upload-artifact@v4
         with:
