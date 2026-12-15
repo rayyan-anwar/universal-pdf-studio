@@ -149,7 +149,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
           const single = await PDFDocument.create();
           const [page] = await single.copyPages(document, [index]);
           single.addPage(page);
-          output.push({ name: file.name.replace(/\\.pdf$/i, "") + "-page-" + (index + 1) + ".pdf", blob: pdfBlob(await single.save()) });
+          output.push({ name: file.name.replace(/\.pdf$/i, "") + "-page-" + (index + 1) + ".pdf", blob: pdfBlob(await single.save()) });
         }
       }
       return output;
@@ -167,19 +167,21 @@ export async function processFiles(operation: string, files: File[], options: Pr
       (await out.copyPages(source, order.map(n => n - 1))).forEach(page => out.addPage(page));
       return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-reordered.pdf", blob: pdfBlob(await out.save()) }];
     }
-    if (operation === "rotate") {
-      pages.forEach(page => page.setRotation(degrees((page.getRotation().angle + 90) % 360)));
-      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-rotated.pdf", blob: pdfBlob(await source.save()) }];
+    if (operation === "rotate" || operation === "rotate-selected") {
+      const selectedPages = operation === "rotate" ? pages : parsePages(options.pages, pages.length).map(number => pages[number - 1]);
+      selectedPages.forEach(page => page.setRotation(degrees((page.getRotation().angle + 90) % 360)));
+      return [{ name: files[0].name.replace(/\.pdf$/i, "") + (operation === "rotate" ? "-rotated.pdf" : "-selected-rotated.pdf"), blob: pdfBlob(await source.save()) }];
     }
-    if (operation === "split") {
-      const output: ProcessedFile[] = [];
-      for (const index of source.getPageIndices()) {
-        const single = await PDFDocument.create();
-        const [page] = await single.copyPages(source, [index]);
-        single.addPage(page);
-        output.push({ name: files[0].name.replace(/\.pdf$/i, "") + "-page-" + (index + 1) + ".pdf", blob: pdfBlob(await single.save()) });
-      }
-      return output;
+    if (operation === "clean-metadata") {
+      source.setTitle(undefined);
+      source.setAuthor(undefined);
+      source.setSubject(undefined);
+      source.setKeywords([]);
+      source.setCreator(undefined);
+      source.setProducer(undefined);
+      source.setCreationDate(undefined);
+      source.setModificationDate(undefined);
+      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-metadata-cleaned.pdf", blob: pdfBlob(await source.save()) }];
     }
     if (operation === "extract" || operation === "remove-pages") {
       const selected = parsePages(options.pages, pages.length);
