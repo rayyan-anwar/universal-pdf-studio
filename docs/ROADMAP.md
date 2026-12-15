@@ -8,7 +8,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] CI for typechecks, processor tests and production frontend builds.
 - [ ] Full accessibility, responsive-device and keyboard-navigation audit.
 - [x] Initial keyboard focus, touch-target, narrow-screen and reduced-motion safeguards.
-- [ ] Privacy/security review and release documentation.
+- [ ] Privacy/security review and release documentation (security baseline documented; formal review remains open).
 
 ## P1 Core PDF
 - [x] PDF merge.
@@ -21,7 +21,8 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Reorder pages by entering a complete page-number sequence (validated and tested).
 - [x] Batch split multiple PDFs into individual page files with ZIP packaging.
 - [ ] Page thumbnails and drag-reorder UI.
-- [ ] Automated malformed/encrypted/large-file regression coverage.
+- [x] Automated empty/malformed PDF and larger page-count regression coverage.
+- [ ] Encrypted-PDF regression fixture and explicit encrypted-file handling.
 
 ## P2 Compression and conversion
 - [x] JPG/PNG to PDF.

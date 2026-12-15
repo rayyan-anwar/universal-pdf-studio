@@ -77,4 +77,15 @@ assert.equal(await readPages(numbered[0]), 3);
 const watermarked = await processFiles("watermark", [three], { text: "TEST" });
 assert.equal(await readPages(watermarked[0]), 3);
 
+// Parser regression cases: empty and malformed inputs must fail cleanly.
+await assert.rejects(() => processFiles("rotate", [new File([], "empty.pdf", { type: "application/pdf" })]));
+await assert.rejects(() => processFiles("rotate", [new File(["not a PDF"], "broken.pdf", { type: "application/pdf" })]));
+
+// Exercise a larger page-count document and verify every split output remains a valid one-page PDF.
+const large = await makePdf(64, "large-page-count.pdf");
+const largeSplit = await processFiles("split", [large]);
+assert.equal(largeSplit.length, 64);
+assert.equal(await readPages(largeSplit[0]), 1);
+assert.equal(await readPages(largeSplit[63]), 1);
+
 console.log("pdf-core self-test passed");

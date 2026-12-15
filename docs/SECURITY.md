@@ -1,11 +1,33 @@
-# Security baseline
+# Security and privacy baseline
 
-- Treat extension, filename and MIME as untrusted hints.
-- Validate file signatures and parser compatibility before processing.
-- Apply file-size and page-count limits.
-- Never execute embedded scripts or macros.
-- Do not upload documents without explicit user consent.
-- Keep temporary files short-lived and clean them up.
-- Redaction must remove underlying content, not just cover it visually.
-- Password operations must be limited to documents the user is authorized to modify.
-- Keep API keys and secrets out of frontend bundles and source control.
+## Data handling
+- PDF and image operations in the web workspace execute in the browser. The application does not intentionally upload selected documents to an application server.
+- Desktop PDF inspection passes selected bytes to the local Tauri Rust command. The current Rust command inspects page count and byte size; it is not yet the desktop PDF editing engine.
+- Image OCR uses Tesseract.js. Its worker and language resources may be fetched from a CDN; therefore OCR is not currently guaranteed to work offline and should not be described as fully offline.
+- Do not add telemetry, remote document processing, cloud storage or analytics that include document contents without explicit user consent and a documented privacy change.
+- Treat filenames, extensions and MIME types as untrusted hints. Validate parser compatibility before processing.
+- Keep secrets and API keys out of frontend bundles and source control.
+
+## Parser and resource risks
+- PDFs and images are untrusted input. A successful parse is not a security certification and does not make a file safe to open in another application.
+- Browser PDF processing is constrained by available device memory. There is currently no universal enforced file-size or page-count ceiling; very large or malformed inputs may consume substantial memory or fail.
+- The processor must surface parser errors and must not silently return a partially processed document.
+- Encrypted/password-protected PDFs are not a supported password workflow. Do not bypass access controls or claim password removal/decryption support.
+- Never execute embedded PDF JavaScript, Office macros, scripts or archive contents.
+- ZIP output filenames must be sanitized and collisions handled before writing entries.
+- Revoke temporary object URLs after preview/download use and terminate OCR workers after processing.
+
+## Feature-specific limitations
+- Metadata cleanup clears user-set Title, Author, Subject and Keywords entries from the PDF Info dictionary only. It does not scrub XMP metadata, attachments, annotations, embedded files, document history or all producer/creator/date fields.
+- Structural optimization rewrites the PDF and returns it only when the result is smaller. It is not image/font recompression.
+- Image OCR recognizes text from image files. Scanned-PDF OCR and searchable PDF output are not implemented.
+- Redaction is not implemented. A visual overlay is not a safe substitute for irreversible removal of underlying content.
+
+## Release security checklist
+- Review dependency advisories and update dependencies deliberately.
+- Test malformed, empty, encrypted and large documents on supported platforms; record unsupported cases.
+- Verify local-only processing claims against actual network requests, especially OCR asset loading.
+- Review Tauri capabilities, command exposure, CSP and external navigation before shipping.
+- Test temporary file/object URL cleanup and failure paths.
+- Run accessibility and keyboard navigation checks.
+- Do not publish a signed/release-ready claim until signing, clean-machine installation and launch smoke tests pass.
