@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
-import { detectCategory, getOperations, processFiles } from "./src/index.ts";
+import { unzipSync } from "fflate";
+import { detectCategory, getOperations, processFiles, packageProcessedFiles } from "./src/index.ts";
 
 const makePdf = async (count, name = "sample.pdf") => {
   const pdf = await PDFDocument.create();
@@ -12,6 +13,15 @@ const readPages = async file => (await PDFDocument.load(await file.blob.arrayBuf
 assert.equal(detectCategory({ name: "report.pdf" }), "pdf");
 assert.equal(detectCategory({ name: "photo.jpeg" }), "image");
 assert.equal(getOperations("pdf").some(op => op.id === "extract"), true);
+
+const batch = await packageProcessedFiles([
+  { name: "first.txt", blob: new Blob(["first"]) },
+  { name: "first.txt", blob: new Blob(["second"]) }
+]);
+const zipEntries = unzipSync(new Uint8Array(await batch[0].blob.arrayBuffer()));
+assert.deepEqual(Object.keys(zipEntries).sort(), ["first (2).txt", "first.txt"]);
+assert.equal(new TextDecoder().decode(zipEntries["first.txt"]), "first");
+assert.equal(new TextDecoder().decode(zipEntries["first (2).txt"]), "second");
 
 const three = await makePdf(3);
 const split = await processFiles("split", [three]);
