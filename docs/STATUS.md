@@ -10,7 +10,7 @@
 - Native browser PDF preview.
 - PDF processor integrity tests for merge, split, extract, remove, rotate, page numbering and watermark.
 - GitHub Actions verifies dependency installation, core typecheck, processor tests, web typecheck, Next.js production build and desktop frontend build.
-- Windows native Tauri MSI/NSIS build job is running in CI.
+- Windows native Tauri MSI/NSIS build is configured in CI. The first native build exposed a missing Windows icon; a source SVG and CI icon-generation step have now been added.
 
 ## Not yet implemented
 - OCR of scanned PDF pages and searchable PDF output.
@@ -20,4 +20,4 @@
 - Accessibility/security audit, release signing and end-user installer testing.
 
 ## Latest verification
-GitHub Actions run `49452930364`: dependency install, core typecheck, PDF processor tests, web typecheck, web production build and desktop frontend build all passed. The native Windows installer job is still in progress and has not yet produced a verified installer artifact.
+GitHub Actions run `49452930364`: dependency install, core typecheck, PDF processor tests, web typecheck, web production build and desktop frontend build passed. The Windows native build failed because `icons/icon.ico` was missing. Commit `0db8b9e` adds automatic platform-icon generation from `icons/app-icon.svg`; this fix still needs a fresh Windows CI run before an installer can be called verified.
