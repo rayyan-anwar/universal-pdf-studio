@@ -22,6 +22,14 @@ const extracted = await processFiles("extract", [three], { pages: [1, 3] });
 assert.equal(await readPages(extracted[0]), 2);
 const removed = await processFiles("remove-pages", [three], { pages: [2] });
 assert.equal(await readPages(removed[0]), 2);
+const reorderSource = await PDFDocument.create();
+for (const size of [100, 200, 300]) reorderSource.addPage([size, size]);
+const reorderFile = new File([await reorderSource.save()], "order.pdf", { type: "application/pdf" });
+const reordered = await processFiles("reorder", [reorderFile], { pages: [3, 1, 2] });
+const reorderedPdf = await PDFDocument.load(await reordered[0].blob.arrayBuffer());
+assert.deepEqual(reorderedPdf.getPages().map(page => page.getWidth()), [300, 100, 200]);
+await assert.rejects(() => processFiles("reorder", [reorderFile], { pages: [1, 1, 3] }), /every page number exactly once/);
+
 const rotated = await processFiles("rotate", [three]);
 assert.equal(await readPages(rotated[0]), 3);
 const merged = await processFiles("merge", [await makePdf(1, "a.pdf"), await makePdf(2, "b.pdf")]);
