@@ -39,6 +39,7 @@ jobs:
       - name: Generate platform icons
         working-directory: apps/desktop
         run: pnpm exec tauri icon src-tauri/icons/app-icon.svg --output src-tauri/icons
+      - run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
       - run: pnpm --filter @ups/desktop build:desktop
       - uses: actions/upload-artifact@v4
         with:
