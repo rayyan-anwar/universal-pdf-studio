@@ -115,7 +115,18 @@ export async function processFiles(operation: string, files: File[], options: Pr
     throw new Error("The combined input size must be 250 MB or smaller.");
   }
 
-  if (operation === "compare-pdfs") {\n    if (files.length < 2 || files.some(file => detectCategory(file) !== "pdf")) throw new Error("Select at least two PDF files to compare.");\n    const details = [];\n    for (const file of files) {\n      const document = await loadPdf(file);\n      details.push({ name: file.name, bytes: file.size, pages: document.getPageCount(), title: document.getTitle() || "(not set)", author: document.getAuthor() || "(not set)" });\n    }\n    const report = ["PDF comparison report", "Scope: file size, page count, title and author only; page contents are not compared.", "", ...details.map(item => `${item.name}\\n  Size: ${item.bytes} bytes\\n  Pages: ${item.pages}\\n  Title: ${item.title}\\n  Author: ${item.author}`)].join("\\n\\n");\n    return [{ name: "pdf-comparison.txt", blob: new Blob([report], { type: "text/plain;charset=utf-8" }) }];\n  }\n\n  // Reuse single-file validation for batch edits.
+  if (operation === "compare-pdfs") {
+    if (files.length < 2 || files.some(file => detectCategory(file) !== "pdf")) throw new Error("Select at least two PDF files to compare.");
+    const details = [];
+    for (const file of files) {
+      const document = await loadPdf(file);
+      details.push({ name: file.name, bytes: file.size, pages: document.getPageCount(), title: document.getTitle() || "(not set)", author: document.getAuthor() || "(not set)" });
+    }
+    const report = ["PDF comparison report", "Scope: file size, page count, title and author only; page contents are not compared.", "", ...details.map(item => `${item.name}\n  Size: ${item.bytes} bytes\n  Pages: ${item.pages}\n  Title: ${item.title}\n  Author: ${item.author}`)].join("\n\n");
+    return [{ name: "pdf-comparison.txt", blob: new Blob([report], { type: "text/plain;charset=utf-8" }) }];
+  }
+
+    // Reuse single-file validation for batch edits.
   if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "typed-signature"].includes(operation)) {
     const output: ProcessedFile[] = [];
     for (const file of files) output.push(...await processFiles(operation, [file], options));
