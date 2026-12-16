@@ -66,14 +66,22 @@ const operations: Operation[] = [
   { id: "clean-metadata", label: "Clear PDF metadata", description: "Clear user-set title, author, subject and keyword fields from the PDF Info dictionary.", category: "pdf" },
   { id: "page-numbers", label: "Add page numbers", description: "Stamp page numbers onto every page.", category: "pdf" },
   { id: "watermark", label: "Add watermark", description: "Add a text watermark to every page.", category: "pdf" },
-  { id: "optimize", label: "Optimize PDF", description: "Rewrite PDF structure and compare output size.", category: "pdf" },\n  { id: "fill-form", label: "Fill PDF text fields", description: "Fill existing AcroForm text fields in a PDF.", category: "pdf" },\n  { id: "typed-signature", label: "Add typed signature", description: "Place a typed name on the last page (not a cryptographic signature).", category: "pdf" },
+  { id: "optimize", label: "Optimize PDF", description: "Rewrite PDF structure and compare output size.", category: "pdf" },
+  { id: "fill-form", label: "Fill PDF text fields", description: "Fill existing AcroForm text fields in a PDF.", category: "pdf" },
+  { id: "typed-signature", label: "Add typed signature", description: "Place a typed name on the last page (not a cryptographic signature).", category: "pdf" },
   { id: "image-to-pdf", label: "Images to PDF", description: "Combine browser-supported images into a PDF.", category: "image" },
   { id: "image-compress", label: "Compress images", description: "Re-encode images as optimized JPEG files.", category: "image" },
   { id: "ocr-image", label: "OCR image", description: "Recognize text in an image and save it as a text file.", category: "image" }
 ];
 export const getOperations = (category: FileCategory) => operations.filter(item => item.category === category);
 
-/** Lists fillable text-field names from an existing PDF form. */\nexport async function getPdfTextFieldNames(file: File): Promise<string[]> {\n  const form = (await loadPdf(file)).getForm();\n  return form.getFields().filter((field): field is PDFTextField => field instanceof PDFTextField).map(field => field.getName());\n}\n\n/** Reads page count for the visual page-order editor without uploading the PDF. */
+/** Lists fillable text-field names from an existing PDF form. */
+export async function getPdfTextFieldNames(file: File): Promise<string[]> {
+  const form = (await loadPdf(file)).getForm();
+  return form.getFields().filter((field): field is PDFTextField => field instanceof PDFTextField).map(field => field.getName());
+}
+
+/** Reads page count for the visual page-order editor without uploading the PDF. */
 export async function getPdfPageCount(file: File): Promise<number> {
   if (detectCategory(file) !== "pdf") throw new Error("Choose a PDF file.");
   return (await loadPdf(file)).getPageCount();
@@ -231,7 +239,29 @@ export async function processFiles(operation: string, files: File[], options: Pr
       const suffix = angle === 90 ? "rotated" : "rotated-" + (angle < 0 ? "minus-" + Math.abs(angle) : angle);
       return [{ name: files[0].name.replace(/\.pdf$/i, "") + (operation === "rotate" ? "-" + suffix : "-selected-" + suffix) + ".pdf", blob: pdfBlob(await source.save()) }];
     }
-    if (operation === "fill-form") {\n      const form = source.getForm();\n      const textFields = form.getFields().filter((field): field is PDFTextField => field instanceof PDFTextField);\n      if (!textFields.length) throw new Error("This PDF has no fillable text fields.");\n      const values = options.fields ?? {};\n      for (const name of Object.keys(values)) {\n        const field = textFields.find(item => item.getName() === name);\n        if (!field) throw new Error("Unknown PDF text field: " + name);\n        field.setText(values[name]);\n      }\n      if (!Object.keys(values).length) throw new Error("No form field values were supplied.");\n      return [{ name: files[0].name.replace(/\\.pdf$/i, "") + "-filled.pdf", blob: pdfBlob(await source.save()) }];\n    }\n    if (operation === "typed-signature") {\n      const signature = options.text?.trim() ?? "";\n      if (!signature || signature.length > 80) throw new Error("Enter a signature name of 1 to 80 characters.");\n      const page = pages[pages.length - 1];\n      const { width } = page.getSize();\n      const font = await source.embedFont(StandardFonts.TimesRomanItalic);\n      page.drawText(signature, { x: Math.max(24, width - 220), y: 48, size: 18, font, color: rgb(.12, .12, .12), maxWidth: 190 });\n      return [{ name: files[0].name.replace(/\\.pdf$/i, "") + "-signed.pdf", blob: pdfBlob(await source.save()) }];\n    }\n    if (operation === "clean-metadata") {
+    if (operation === "fill-form") {
+      const form = source.getForm();
+      const textFields = form.getFields().filter((field): field is PDFTextField => field instanceof PDFTextField);
+      if (!textFields.length) throw new Error("This PDF has no fillable text fields.");
+      const values = options.fields ?? {};
+      for (const name of Object.keys(values)) {
+        const field = textFields.find(item => item.getName() === name);
+        if (!field) throw new Error("Unknown PDF text field: " + name);
+        field.setText(values[name]);
+      }
+      if (!Object.keys(values).length) throw new Error("No form field values were supplied.");
+      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-filled.pdf", blob: pdfBlob(await source.save()) }];
+    }
+    if (operation === "typed-signature") {
+      const signature = options.text?.trim() ?? "";
+      if (!signature || signature.length > 80) throw new Error("Enter a signature name of 1 to 80 characters.");
+      const page = pages[pages.length - 1];
+      const { width } = page.getSize();
+      const font = await source.embedFont(StandardFonts.TimesRomanItalic);
+      page.drawText(signature, { x: Math.max(24, width - 220), y: 48, size: 18, font, color: rgb(.12, .12, .12), maxWidth: 190 });
+      return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-signed.pdf", blob: pdfBlob(await source.save()) }];
+    }
+    if (operation === "clean-metadata") {
       const infoRef = source.context.trailerInfo.Info;
       if (infoRef) {
         const info = source.context.lookup(infoRef);

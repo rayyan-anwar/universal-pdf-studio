@@ -28,7 +28,8 @@ assert.equal(detectCategory({ name: "animation.webp" }), "image");
 assert.equal(detectCategory({ name: "scan.bmp" }), "image");
 assert.equal(detectCategory({ name: "photo.avif" }), "image");
 assert.equal(getOperations("pdf").some(op => op.id === "extract"), true);
-assert.equal(getOperations("pdf").some(op => op.id === "clean-metadata"), true);\nassert.equal(getOperations("pdf").some(op => op.id === "fill-form"), true);
+assert.equal(getOperations("pdf").some(op => op.id === "clean-metadata"), true);
+assert.equal(getOperations("pdf").some(op => op.id === "fill-form"), true);
 
 const batch = await packageProcessedFiles([
   { name: "first.txt", blob: new Blob(["first"]) },
@@ -100,7 +101,20 @@ assert.equal(cleanedPdf.getTitle(), undefined);
 assert.equal(cleanedPdf.getAuthor(), undefined);
 assert.equal(cleanedPdf.getKeywords(), undefined);
 assert.ok(cleanedPdf.getCreator());
-const formPdf = await PDFDocument.create();\nformPdf.addPage();\nformPdf.getForm().createTextField("contact.full_name");\nconst formFile = new File([await formPdf.save()], "form.pdf", { type: "application/pdf" });\nassert.deepEqual(await getPdfTextFieldNames(formFile), ["contact.full_name"]);\nconst formOutput = await processFiles("fill-form", [formFile], { fields: { "contact.full_name": "Rayyan" } });\nconst filled = await PDFDocument.load(await formOutput[0].blob.arrayBuffer());\nassert.equal(filled.getForm().getTextField("contact.full_name").getText(), "Rayyan");\nawait assert.rejects(() => processFiles("fill-form", [formFile], { fields: { unknown: "x" } }), /Unknown PDF text field/);\nconst signedOutput = await processFiles("typed-signature", [three], { text: "Rayyan Anwaar" });\nassert.equal(await readPages(signedOutput[0]), 3);\nawait assert.rejects(() => processFiles("typed-signature", [three], { text: "" }), /1 to 80 characters/);\n\nconst merged = await processFiles("merge", [await makePdf(1, "a.pdf"), await makePdf(2, "b.pdf")]);
+const formPdf = await PDFDocument.create();
+formPdf.addPage();
+formPdf.getForm().createTextField("contact.full_name");
+const formFile = new File([await formPdf.save()], "form.pdf", { type: "application/pdf" });
+assert.deepEqual(await getPdfTextFieldNames(formFile), ["contact.full_name"]);
+const formOutput = await processFiles("fill-form", [formFile], { fields: { "contact.full_name": "Rayyan" } });
+const filled = await PDFDocument.load(await formOutput[0].blob.arrayBuffer());
+assert.equal(filled.getForm().getTextField("contact.full_name").getText(), "Rayyan");
+await assert.rejects(() => processFiles("fill-form", [formFile], { fields: { unknown: "x" } }), /Unknown PDF text field/);
+const signedOutput = await processFiles("typed-signature", [three], { text: "Rayyan Anwaar" });
+assert.equal(await readPages(signedOutput[0]), 3);
+await assert.rejects(() => processFiles("typed-signature", [three], { text: "" }), /1 to 80 characters/);
+
+const merged = await processFiles("merge", [await makePdf(1, "a.pdf"), await makePdf(2, "b.pdf")]);
 assert.equal(await readPages(merged[0]), 3);
 const numbered = await processFiles("page-numbers", [three]);
 assert.equal(await readPages(numbered[0]), 3);
