@@ -7,7 +7,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Shared file classification and processing package.
 - [x] CI for typechecks, processor tests and production frontend builds.
 - [ ] Full accessibility, responsive-device and keyboard-navigation audit.
-- [x] Initial keyboard focus, touch-target, narrow-screen and reduced-motion safeguards.
+- [x] Initial keyboard focus, touch-target, narrow-screen, reduced-motion and keyboard page-reordering controls.
 - [ ] Privacy/security review and release documentation (security baseline documented; formal review remains open).
 
 ## P1 Core PDF
@@ -20,7 +20,8 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Browser PDF preview.
 - [x] Reorder pages by entering a complete page-number sequence (validated and tested).
 - [x] Batch split multiple PDFs into individual page files with ZIP packaging.
-- [x] Visual drag-and-drop page-order editor (page tiles; PDF content thumbnails remain pending).\n- [ ] Rendered page thumbnails and drag-reorder previews.
+- [x] Visual drag-and-drop page-order editor with keyboard-accessible Up/Down controls (page tiles; PDF content thumbnails remain pending).
+- [ ] Rendered page thumbnails and drag-reorder previews.
 - [x] Automated empty/malformed PDF and larger page-count regression coverage.
 - [x] Enforce per-file (100 MB), batch (250 MB) and PDF page-count (500) safety limits; report password-protected PDFs clearly.
 - [ ] Encrypted-PDF regression fixture and explicit encrypted-file handling.
