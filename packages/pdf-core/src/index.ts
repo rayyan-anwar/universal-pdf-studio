@@ -73,6 +73,12 @@ const operations: Operation[] = [
 ];
 export const getOperations = (category: FileCategory) => operations.filter(item => item.category === category);
 
+/** Reads page count for the visual page-order editor without uploading the PDF. */
+export async function getPdfPageCount(file: File): Promise<number> {
+  if (detectCategory(file) !== "pdf") throw new Error("Choose a PDF file.");
+  return (await loadPdf(file)).getPageCount();
+}
+
 function pdfBlob(bytes: Uint8Array): Blob {
   const copy = new Uint8Array(bytes.length);
   copy.set(bytes);

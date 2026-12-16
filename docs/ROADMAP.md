@@ -20,7 +20,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Browser PDF preview.
 - [x] Reorder pages by entering a complete page-number sequence (validated and tested).
 - [x] Batch split multiple PDFs into individual page files with ZIP packaging.
-- [ ] Page thumbnails and drag-reorder UI.
+- [x] Visual drag-and-drop page-order editor (page tiles; PDF content thumbnails remain pending).\n- [ ] Rendered page thumbnails and drag-reorder previews.
 - [x] Automated empty/malformed PDF and larger page-count regression coverage.
 - [x] Enforce per-file (100 MB), batch (250 MB) and PDF page-count (500) safety limits; report password-protected PDFs clearly.
 - [ ] Encrypted-PDF regression fixture and explicit encrypted-file handling.
