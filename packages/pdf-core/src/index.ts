@@ -13,7 +13,7 @@ export const MAX_PDF_PAGES = 500;
 
 async function loadPdf(file: File): Promise<PDFDocument> {
   try {
-    const document = await loadPdf(file);
+    const document = await PDFDocument.load(await file.arrayBuffer());
     if (document.getPageCount() > MAX_PDF_PAGES) {
       throw new Error(`PDF exceeds the ${MAX_PDF_PAGES}-page processing limit.`);
     }
