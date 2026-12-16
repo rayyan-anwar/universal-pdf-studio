@@ -22,7 +22,8 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Batch split multiple PDFs into individual page files with ZIP packaging.
 - [ ] Page thumbnails and drag-reorder UI.
 - [x] Automated empty/malformed PDF and larger page-count regression coverage.
-- [x] Enforce per-file (100 MB), batch (250 MB) and PDF page-count (500) safety limits; report password-protected PDFs clearly.\n- [ ] Encrypted-PDF regression fixture and explicit encrypted-file handling.
+- [x] Enforce per-file (100 MB), batch (250 MB) and PDF page-count (500) safety limits; report password-protected PDFs clearly.
+- [ ] Encrypted-PDF regression fixture and explicit encrypted-file handling.
 
 ## P2 Compression and conversion
 - [x] JPG/PNG to PDF.

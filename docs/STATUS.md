@@ -29,6 +29,7 @@
 - Web interface and browser-local processing remain TypeScript because they execute in the browser; native desktop PDF inspection is Rust. The full PDF processing engine is not yet Rust. Future native desktop processing should be added to the Rust backend rather than introducing Python.
 
 ## Verification
+- Latest GitHub Actions run #110: [successful workflow](https://github.com/rayyan-anwar/universal-pdf-studio/actions/runs/49783729910). Core tests, web production build, desktop frontend build, Rust tests and Windows Tauri packaging all passed.
 - GitHub Actions run #98: [successful workflow](https://github.com/rayyan-anwar/universal-pdf-studio/actions/runs/49549982142). Core tests/typechecks, web production build, desktop frontend build, Rust tests and Windows Tauri packaging all passed.
 - Run #98 uploaded Windows artifact ID `16884312165`, size 5,279,611 bytes, SHA-256 `28bc79b20098d422d3d4ceb03cb751724073698e4978bd5820abdd373d88447b`. It expires 2027-03-15.
 - Run #98 built commit `5a298546bc761342f8d0dbbfd9a67e09083630ce`. A later documentation-only commit clarified metadata cleanup scope.
