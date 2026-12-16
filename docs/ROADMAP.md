@@ -36,8 +36,8 @@ A feature is complete only after implementation and output tests pass. Do not ex
 
 ## P3 Editing and security
 - [x] Text watermark and page numbering.
-- [ ] Annotation editor (highlights, notes, shapes and signatures).
-- [ ] Form filling and editing.
+- [x] Add a typed signature as page content (not a cryptographic signature).\n- [ ] Annotation editor (PDF-native notes, highlights and shapes).
+- [x] Fill existing AcroForm text fields (text fields only; other field types remain pending).\n- [ ] Form field creation and editing beyond existing text fields.
 - [ ] Encryption and authorized password operations.
 - [ ] True irreversible redaction with verification.
 
@@ -50,7 +50,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 ## P5-P7
 - [x] Package multi-file processing results into a ZIP archive in both web and desktop apps, with duplicate-filename handling and archive integrity tests.
 - [ ] Batch workflows for mixed file types and queued processing.
-- [ ] Compare and repair tools.
+- [x] Compare PDF file size, page count, title and author in a text report (does not compare page contents).\n- [ ] PDF repair and visual/content comparison tools.
 - [ ] Cross-browser and cross-platform validation.
 - [ ] Signed Windows installer, macOS packaging and release.
 - [ ] End-user installer testing and accessibility/security audit.

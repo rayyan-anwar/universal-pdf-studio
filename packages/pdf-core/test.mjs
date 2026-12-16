@@ -114,7 +114,14 @@ const signedOutput = await processFiles("typed-signature", [three], { text: "Ray
 assert.equal(await readPages(signedOutput[0]), 3);
 await assert.rejects(() => processFiles("typed-signature", [three], { text: "" }), /1 to 80 characters/);
 
-const compare = await processFiles("compare-pdfs", [await makePdf(1, "compare-a.pdf"), await makePdf(2, "compare-b.pdf")]);\nconst compareText = await compare[0].blob.text();\nassert.match(compareText, /Scope: file size, page count, title and author only/);\nassert.match(compareText, /compare-a.pdf/);\nassert.match(compareText, /Pages: 2/);\nawait assert.rejects(() => processFiles("compare-pdfs", [three]), /at least two PDF files/);\n\nconst merged = await processFiles("merge", [await makePdf(1, "a.pdf"), await makePdf(2, "b.pdf")]);
+const compare = await processFiles("compare-pdfs", [await makePdf(1, "compare-a.pdf"), await makePdf(2, "compare-b.pdf")]);
+const compareText = await compare[0].blob.text();
+assert.match(compareText, /Scope: file size, page count, title and author only/);
+assert.match(compareText, /compare-a.pdf/);
+assert.match(compareText, /Pages: 2/);
+await assert.rejects(() => processFiles("compare-pdfs", [three]), /at least two PDF files/);
+
+const merged = await processFiles("merge", [await makePdf(1, "a.pdf"), await makePdf(2, "b.pdf")]);
 assert.equal(await readPages(merged[0]), 3);
 const numbered = await processFiles("page-numbers", [three]);
 assert.equal(await readPages(numbered[0]), 3);
