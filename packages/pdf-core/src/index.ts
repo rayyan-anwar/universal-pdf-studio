@@ -75,6 +75,13 @@ function parsePages(pages: number[] | undefined, count: number): number[] {
 export async function processFiles(operation: string, files: File[], options: ProcessOptions = {}): Promise<ProcessedFile[]> {
   if (!files.length) throw new Error("Choose at least one file.");
 
+  // Reuse single-file validation for batch edits.
+  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize"].includes(operation)) {
+    const output: ProcessedFile[] = [];
+    for (const file of files) output.push(...await processFiles(operation, [file], options));
+    return output;
+  }
+
   if (operation === "merge") {
     if (files.length < 2) throw new Error("Select at least two PDF files to merge.");
     const out = await PDFDocument.create();
