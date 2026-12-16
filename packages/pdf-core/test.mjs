@@ -24,6 +24,9 @@ await assert.rejects(
   /250 MB or smaller/
 );
 assert.equal(detectCategory({ name: "photo.jpeg" }), "image");
+assert.equal(detectCategory({ name: "animation.webp" }), "image");
+assert.equal(detectCategory({ name: "scan.bmp" }), "image");
+assert.equal(detectCategory({ name: "photo.avif" }), "image");
 assert.equal(getOperations("pdf").some(op => op.id === "extract"), true);
 assert.equal(getOperations("pdf").some(op => op.id === "clean-metadata"), true);
 

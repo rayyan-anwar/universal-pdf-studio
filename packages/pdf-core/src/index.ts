@@ -28,7 +28,7 @@ async function loadPdf(file: File): Promise<PDFDocument> {
 
 const extensions: Record<string, FileCategory> = {
   pdf: "pdf", jpg: "image", jpeg: "image", png: "image", webp: "image", gif: "image",
-  tif: "image", tiff: "image", doc: "word", docx: "word", odt: "word",
+  tif: "image", tiff: "image", bmp: "image", avif: "image", doc: "word", docx: "word", odt: "word",
   xls: "spreadsheet", xlsx: "spreadsheet", csv: "spreadsheet", ods: "spreadsheet",
   ppt: "presentation", pptx: "presentation", odp: "presentation", txt: "text",
   md: "text", rtf: "text", zip: "archive", "7z": "archive", rar: "archive"
@@ -67,7 +67,7 @@ const operations: Operation[] = [
   { id: "page-numbers", label: "Add page numbers", description: "Stamp page numbers onto every page.", category: "pdf" },
   { id: "watermark", label: "Add watermark", description: "Add a text watermark to every page.", category: "pdf" },
   { id: "optimize", label: "Optimize PDF", description: "Rewrite PDF structure and compare output size.", category: "pdf" },
-  { id: "image-to-pdf", label: "Images to PDF", description: "Combine JPG and PNG images into a PDF.", category: "image" },
+  { id: "image-to-pdf", label: "Images to PDF", description: "Combine browser-supported images into a PDF.", category: "image" },
   { id: "image-compress", label: "Compress images", description: "Re-encode images as optimized JPEG files.", category: "image" },
   { id: "ocr-image", label: "OCR image", description: "Recognize text in an image and save it as a text file.", category: "image" }
 ];
@@ -122,12 +122,27 @@ export async function processFiles(operation: string, files: File[], options: Pr
   if (operation === "image-to-pdf") {
     const out = await PDFDocument.create();
     for (const file of files) {
-      const bytes = await file.arrayBuffer();
-      const image = /\.png$/i.test(file.name) || file.type === "image/png"
-        ? await out.embedPng(bytes)
-        : /\.jpe?g$/i.test(file.name) || file.type === "image/jpeg"
-          ? await out.embedJpg(bytes) : null;
-      if (!image) throw new Error("Unsupported image: " + file.name + ". Use JPG or PNG.");
+      if (!isImageFile(file)) throw new Error(file.name + " is not an image.");
+      let image;
+      if (/\.jpe?g$/i.test(file.name) || file.type === "image/jpeg") {
+        image = await out.embedJpg(await file.arrayBuffer());
+      } else if (/\.png$/i.test(file.name) || file.type === "image/png") {
+        image = await out.embedPng(await file.arrayBuffer());
+      } else {
+        // Browser decoding handles WebP, GIF, BMP, AVIF and TIFF where supported.
+        let bitmap: ImageBitmap;
+        try { bitmap = await createImageBitmap(file); }
+        catch { throw new Error("This browser cannot decode " + file.name + ". Try converting it to JPG or PNG first."); }
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext("2d");
+        if (!context) { bitmap.close(); throw new Error("Image canvas is unavailable."); }
+        context.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Image conversion failed.")), "image/png"));
+        image = await out.embedPng(await png.arrayBuffer());
+      }
       const page = out.addPage([image.width, image.height]);
       page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
     }

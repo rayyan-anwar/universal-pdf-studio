@@ -26,7 +26,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [ ] Encrypted-PDF regression fixture and explicit encrypted-file handling.
 
 ## P2 Compression and conversion
-- [x] JPG/PNG to PDF.
+- [x] JPG/PNG to PDF, plus browser-decodable WebP/GIF/BMP/AVIF/TIFF conversion where supported.
 - [x] JPEG recompression with quality control.
 - [x] Structural PDF rewrite with measured size guard (not deep image/font compression).
 - [ ] Advanced PDF compression by recompressing embedded page images and fonts.

@@ -7,7 +7,7 @@
 - Shared local file detection for PDF, images, Word, spreadsheets, presentations, text, archives and other files.
 - PDF merge, split (including multiple PDFs in one batch), extract selected pages, remove selected pages, reorder pages by a validated full sequence, rotate all or selected pages by custom 90° increments, page numbering, text watermark and standard PDF Info metadata cleanup.
 - Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
-- JPG/PNG to PDF, JPEG recompression with quality control, and image-to-text OCR using Tesseract.js.
+- JPG/PNG to PDF, plus browser-decoded WebP/GIF/BMP/AVIF/TIFF conversion where the current browser supports decoding; JPEG recompression with quality control; image-to-text OCR using Tesseract.js.
 - Browser PDF preview.
 - PDF processor tests cover merge, single/batch split, extract, remove, reorder (including invalid-order rejection), all/selected-page rotation including custom positive/negative angles and invalid-angle rejection, metadata cleanup, page numbering, watermark, empty/malformed input rejection and a 64-page split regression.
 - Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters. Metadata cleanup clears user-set title, author, subject and keywords from the PDF Info dictionary; the PDF library may add its own producer/creator/date fields. It does not remove XMP metadata or embedded file attachments.
