@@ -21,7 +21,7 @@
 - Advanced PDF compression (embedded images/fonts), PDF-to-image export and Word/Excel/PowerPoint conversion.
 - Visual page thumbnails/drag-reordering, annotations, signatures, form editing, true irreversible redaction, encryption/password operations, comparison and repair.
 - Mixed-category queued batch workflows, complete accessibility audit, formal security review, offline OCR asset packaging, release signing, macOS packaging and clean-machine installer testing.
-- Encrypted-PDF regression fixture is not yet present. No universal enforced file-size/page-count ceiling exists, so very large inputs can exhaust browser memory.
+- Input safeguards now reject files over 100 MB, batches over 250 MB and PDFs over 500 pages before expensive processing. Password-protected PDFs receive a clear unsupported-operation message. These limits reduce, but do not eliminate, browser memory risk. An encrypted-PDF fixture is still pending.
 - Windows installer artifact was successfully built and uploaded in CI run #98. A clean Windows machine install/launch smoke test and signed public release remain pending.
 
 ## Implementation language
