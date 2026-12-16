@@ -13,6 +13,7 @@ A free-first document workspace with two distinct experiences:
 4. Web and desktop shells share processing engines and operation metadata.
 5. No document is sent to a remote service without explicit user consent.
 6. Do not advertise an operation until its implementation and output tests pass.
+7. Every implemented feature stays free to use: no paid tier, watermark, forced account or export quota. Prefer local processing and open-source components.
 
 ## Roadmap
 

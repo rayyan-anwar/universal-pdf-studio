@@ -5,7 +5,7 @@ import { zipSync } from "fflate";
 export type FileCategory = "pdf" | "image" | "word" | "spreadsheet" | "presentation" | "text" | "archive" | "other";
 export type FileHint = { name: string; type?: string };
 export type ProcessedFile = { name: string; blob: Blob };
-export type ProcessOptions = { pages?: number[]; text?: string; quality?: number };
+export type ProcessOptions = { pages?: number[]; text?: string; quality?: number; angle?: number };
 
 const extensions: Record<string, FileCategory> = {
   pdf: "pdf", jpg: "image", jpeg: "image", png: "image", webp: "image", gif: "image",
@@ -168,9 +168,14 @@ export async function processFiles(operation: string, files: File[], options: Pr
       return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-reordered.pdf", blob: pdfBlob(await out.save()) }];
     }
     if (operation === "rotate" || operation === "rotate-selected") {
+      const angle = options.angle ?? 90;
+      if (!Number.isInteger(angle) || angle % 90 !== 0 || angle < -270 || angle > 270 || angle === 0) {
+        throw new Error("Rotation must be -270, -180, -90, 90, 180 or 270 degrees.");
+      }
       const selectedPages = operation === "rotate" ? pages : parsePages(options.pages, pages.length).map(number => pages[number - 1]);
-      selectedPages.forEach(page => page.setRotation(degrees((page.getRotation().angle + 90) % 360)));
-      return [{ name: files[0].name.replace(/\.pdf$/i, "") + (operation === "rotate" ? "-rotated.pdf" : "-selected-rotated.pdf"), blob: pdfBlob(await source.save()) }];
+      selectedPages.forEach(page => page.setRotation(degrees(((page.getRotation().angle + angle) % 360 + 360) % 360)));
+      const suffix = angle === 90 ? "rotated" : "rotated-" + (angle < 0 ? "minus-" + Math.abs(angle) : angle);
+      return [{ name: files[0].name.replace(/\.pdf$/i, "") + (operation === "rotate" ? "-" + suffix : "-selected-" + suffix) + ".pdf", blob: pdfBlob(await source.save()) }];
     }
     if (operation === "clean-metadata") {
       const infoRef = source.context.trailerInfo.Info;

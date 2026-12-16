@@ -13,7 +13,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 ## P1 Core PDF
 - [x] PDF merge.
 - [x] PDF split into one file per page.
-- [x] Rotate all pages and selected pages.
+- [x] Rotate all pages and selected pages by a validated custom quarter-turn angle (-270° to 270°).
 - [x] Clear user-set PDF Info fields (title, author, subject and keywords).
 - [x] Extract selected pages and remove selected pages.
 - [x] Page numbering and text watermark.

@@ -5,11 +5,11 @@
 - Desktop FileDock category selection, file selection and drag/drop.
 - Native desktop PDF inspection is implemented in Rust with `lopdf`; the desktop UI invokes the Rust command to validate selected PDFs and report page count and file size. This is not yet the desktop editing engine.
 - Shared local file detection for PDF, images, Word, spreadsheets, presentations, text, archives and other files.
-- PDF merge, split (including multiple PDFs in one batch), extract selected pages, remove selected pages, reorder pages by a validated full sequence, rotate all or selected pages, page numbering, text watermark and standard PDF Info metadata cleanup.
+- PDF merge, split (including multiple PDFs in one batch), extract selected pages, remove selected pages, reorder pages by a validated full sequence, rotate all or selected pages by custom 90° increments, page numbering, text watermark and standard PDF Info metadata cleanup.
 - Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
 - JPG/PNG to PDF, JPEG recompression with quality control, and image-to-text OCR using Tesseract.js.
 - Browser PDF preview.
-- PDF processor tests cover merge, single/batch split, extract, remove, reorder (including invalid-order rejection), all/selected-page rotation, metadata cleanup, page numbering, watermark, empty/malformed input rejection and a 64-page split regression.
+- PDF processor tests cover merge, single/batch split, extract, remove, reorder (including invalid-order rejection), all/selected-page rotation including custom positive/negative angles and invalid-angle rejection, metadata cleanup, page numbering, watermark, empty/malformed input rejection and a 64-page split regression.
 - Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters. Metadata cleanup clears user-set title, author, subject and keywords from the PDF Info dictionary; the PDF library may add its own producer/creator/date fields. It does not remove XMP metadata or embedded file attachments.
 - Multi-file outputs are packaged into a ZIP archive in both web and desktop apps, with duplicate filename handling and ZIP integrity tests.
 - Rust native command tests reject empty and malformed PDF input; Windows CI runs `cargo test`.

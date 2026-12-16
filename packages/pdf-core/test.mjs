@@ -56,6 +56,13 @@ const selectiveFile = new File([await selectiveSource.save()], "selective.pdf", 
 const selective = await processFiles("rotate-selected", [selectiveFile], { pages: [2] });
 const selectivePdf = await PDFDocument.load(await selective[0].blob.arrayBuffer());
 assert.deepEqual(selectivePdf.getPages().map(page => page.getRotation().angle), [0, 90, 0]);
+const customRotated = await processFiles("rotate", [selectiveFile], { angle: 180 });
+const customRotatedPdf = await PDFDocument.load(await customRotated[0].blob.arrayBuffer());
+assert.deepEqual(customRotatedPdf.getPages().map(page => page.getRotation().angle), [180, 180, 180]);
+const customSelective = await processFiles("rotate-selected", [selectiveFile], { pages: [1, 3], angle: -90 });
+const customSelectivePdf = await PDFDocument.load(await customSelective[0].blob.arrayBuffer());
+assert.deepEqual(customSelectivePdf.getPages().map(page => page.getRotation().angle), [270, 0, 270]);
+await assert.rejects(() => processFiles("rotate", [selectiveFile], { angle: 45 }), /Rotation must be/);
 await assert.rejects(() => processFiles("rotate-selected", [selectiveFile], { pages: [4] }), /between 1 and 3/);
 const tagged = await PDFDocument.create();
 tagged.addPage();
