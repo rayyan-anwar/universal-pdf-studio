@@ -7,6 +7,25 @@ export type FileHint = { name: string; type?: string };
 export type ProcessedFile = { name: string; blob: Blob };
 export type ProcessOptions = { pages?: number[]; text?: string; quality?: number; angle?: number };
 
+export const MAX_INPUT_FILE_BYTES = 100 * 1024 * 1024;
+export const MAX_BATCH_BYTES = 250 * 1024 * 1024;
+export const MAX_PDF_PAGES = 500;
+
+async function loadPdf(file: File): Promise<PDFDocument> {
+  try {
+    const document = await loadPdf(file);
+    if (document.getPageCount() > MAX_PDF_PAGES) {
+      throw new Error(`PDF exceeds the ${MAX_PDF_PAGES}-page processing limit.`);
+    }
+    return document;
+  } catch (error) {
+    if (error instanceof Error && /encrypted/i.test(error.message)) {
+      throw new Error("This PDF is password-protected. Password-based PDF processing is not supported yet.");
+    }
+    throw error;
+  }
+}
+
 const extensions: Record<string, FileCategory> = {
   pdf: "pdf", jpg: "image", jpeg: "image", png: "image", webp: "image", gif: "image",
   tif: "image", tiff: "image", doc: "word", docx: "word", odt: "word",
@@ -74,6 +93,13 @@ function parsePages(pages: number[] | undefined, count: number): number[] {
 
 export async function processFiles(operation: string, files: File[], options: ProcessOptions = {}): Promise<ProcessedFile[]> {
   if (!files.length) throw new Error("Choose at least one file.");
+  const totalBytes = files.reduce((total, file) => total + file.size, 0);
+  if (files.some(file => file.size > MAX_INPUT_FILE_BYTES)) {
+    throw new Error("Each input file must be 100 MB or smaller.");
+  }
+  if (totalBytes > MAX_BATCH_BYTES) {
+    throw new Error("The combined input size must be 250 MB or smaller.");
+  }
 
   // Reuse single-file validation for batch edits.
   if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize"].includes(operation)) {
@@ -87,7 +113,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
     const out = await PDFDocument.create();
     for (const file of files) {
       if (detectCategory(file) !== "pdf") throw new Error(file.name + " is not a PDF.");
-      const source = await PDFDocument.load(await file.arrayBuffer());
+      const source = await loadPdf(file);
       (await out.copyPages(source, source.getPageIndices())).forEach(page => out.addPage(page));
     }
     return [{ name: "merged.pdf", blob: pdfBlob(await out.save({ useObjectStreams: true })) }];
@@ -151,7 +177,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
       if (files.some(file => detectCategory(file) !== "pdf")) throw new Error("Select only PDF files to split.");
       const output: ProcessedFile[] = [];
       for (const file of files) {
-        const document = await PDFDocument.load(await file.arrayBuffer());
+        const document = await loadPdf(file);
         for (const index of document.getPageIndices()) {
           const single = await PDFDocument.create();
           const [page] = await single.copyPages(document, [index]);
@@ -162,7 +188,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
       return output;
     }
     if (files.length !== 1 || detectCategory(files[0]) !== "pdf") throw new Error("Choose exactly one PDF file.");
-    const source = await PDFDocument.load(await files[0].arrayBuffer());
+    const source = await loadPdf(files[0]);
     const pages = source.getPages();
 
     if (operation === "reorder") {
