@@ -17,8 +17,9 @@ await assert.rejects(
 );
 await assert.rejects(
   () => processFiles("merge", [
-    { name: "a.pdf", size: MAX_BATCH_BYTES, type: "application/pdf" },
-    { name: "b.pdf", size: 1, type: "application/pdf" }
+    { name: "a.pdf", size: 90 * 1024 * 1024, type: "application/pdf" },
+    { name: "b.pdf", size: 90 * 1024 * 1024, type: "application/pdf" },
+    { name: "c.pdf", size: 90 * 1024 * 1024, type: "application/pdf" }
   ]),
   /250 MB or smaller/
 );
