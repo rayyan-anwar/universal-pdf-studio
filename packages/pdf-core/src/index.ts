@@ -85,7 +85,7 @@ function pdfBlob(bytes: Uint8Array): Blob {
   return new Blob([copy.buffer], { type: "application/pdf" });
 }
 function isImageFile(file: File): boolean {
-  return file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|tiff?)$/i.test(file.name);
+  return file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|tiff?|bmp|avif)$/i.test(file.name);
 }
 
 function parsePages(pages: number[] | undefined, count: number): number[] {
