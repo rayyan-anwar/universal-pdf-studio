@@ -31,7 +31,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] JPEG recompression with quality control.
 - [x] Structural PDF rewrite with measured size guard (not deep image/font compression).
 - [ ] Advanced PDF compression by recompressing embedded page images and fonts.
-- [ ] PDF pages to image export.
+- [x] PDF pages to PNG image export using PDF.js rendering (browser runtime required).
 - [ ] Office document conversion engine evaluation and implementation.
 
 ## P3 Editing and security

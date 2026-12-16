@@ -69,6 +69,7 @@ const operations: Operation[] = [
   { id: "optimize", label: "Optimize PDF", description: "Rewrite PDF structure and compare output size.", category: "pdf" },
   { id: "fill-form", label: "Fill PDF text fields", description: "Fill existing AcroForm text fields in a PDF.", category: "pdf" },
   { id: "compare-pdfs", label: "Compare PDF details", description: "Compare file size, page count and document information for selected PDFs.", category: "pdf" },
+  { id: "pdf-to-images", label: "PDF to PNG images", description: "Render every PDF page as a PNG image.", category: "pdf" },
   { id: "typed-signature", label: "Add typed signature", description: "Place a typed name on the last page (not a cryptographic signature).", category: "pdf" },
   { id: "image-to-pdf", label: "Images to PDF", description: "Combine browser-supported images into a PDF.", category: "image" },
   { id: "image-compress", label: "Compress images", description: "Re-encode images as optimized JPEG files.", category: "image" },
@@ -116,7 +117,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
     throw new Error("The combined input size must be 250 MB or smaller.");
   }
 
-  if (operation === "compare-pdfs") {
+  if (operation === "pdf-to-images") {\n    const output: ProcessedFile[] = [];\n    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");\n    pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();\n    for (const file of files) {\n      if (detectCategory(file) !== "pdf") throw new Error(file.name + " is not a PDF.");\n      const document = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;\n      try {\n        if (document.numPages > MAX_PDF_PAGES) throw new Error(`PDF exceeds the ${MAX_PDF_PAGES}-page processing limit.`);\n        for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {\n          const page = await document.getPage(pageNumber);\n          const viewport = page.getViewport({ scale: 1.5 });\n          const canvas = document.createElement("canvas");\n          canvas.width = Math.ceil(viewport.width);\n          canvas.height = Math.ceil(viewport.height);\n          const context = canvas.getContext("2d");\n          if (!context) throw new Error("Canvas rendering is unavailable.");\n          await page.render({ canvasContext: context, viewport }).promise;\n          const image = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG encoding failed.")), "image/png"));\n          output.push({ name: file.name.replace(/\\.pdf$/i, "") + "-page-" + pageNumber + ".png", blob: image });\n          page.cleanup();\n        }\n      } finally { await document.destroy(); }\n    }\n    return output;\n  }\n\n  if (operation === "compare-pdfs") {
     if (files.length < 2 || files.some(file => detectCategory(file) !== "pdf")) throw new Error("Select at least two PDF files to compare.");
     const details = [];
     for (const file of files) {
@@ -128,7 +129,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
   }
 
     // Reuse single-file validation for batch edits.
-  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "typed-signature"].includes(operation)) {
+  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "typed-signature", "pdf-to-images"].includes(operation)) {
     const output: ProcessedFile[] = [];
     for (const file of files) output.push(...await processFiles(operation, [file], options));
     return output;
