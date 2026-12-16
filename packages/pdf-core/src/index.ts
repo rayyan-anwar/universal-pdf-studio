@@ -123,7 +123,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
       const document = await loadPdf(file);
       details.push({ name: file.name, bytes: file.size, pages: document.getPageCount(), title: document.getTitle() || "(not set)", author: document.getAuthor() || "(not set)" });
     }
-    const report = ["PDF comparison report", "Scope: file size, page count, title and author only; page contents are not compared.", "", ...details.map(item => `${item.name}\n  Size: ${item.bytes} bytes\n  Pages: ${item.pages}\n  Title: ${item.title}\n  Author: ${item.author}`)].join("\n\n");
+    const report = ["PDF comparison report", "Scope: file size, page count, title and author only; page contents are not compared.", "", ...details.map(item => [item.name, "Size: " + item.bytes + " bytes", "Pages: " + item.pages, "Title: " + item.title, "Author: " + item.author].join(" | "))].join(String.fromCharCode(10));
     return [{ name: "pdf-comparison.txt", blob: new Blob([report], { type: "text/plain;charset=utf-8" }) }];
   }
 
