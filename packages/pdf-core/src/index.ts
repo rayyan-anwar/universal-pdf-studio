@@ -117,7 +117,34 @@ export async function processFiles(operation: string, files: File[], options: Pr
     throw new Error("The combined input size must be 250 MB or smaller.");
   }
 
-  if (operation === "pdf-to-images") {\n    const output: ProcessedFile[] = [];\n    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");\n    pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();\n    for (const file of files) {\n      if (detectCategory(file) !== "pdf") throw new Error(file.name + " is not a PDF.");\n      const document = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;\n      try {\n        if (document.numPages > MAX_PDF_PAGES) throw new Error(`PDF exceeds the ${MAX_PDF_PAGES}-page processing limit.`);\n        for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {\n          const page = await document.getPage(pageNumber);\n          const viewport = page.getViewport({ scale: 1.5 });\n          const canvas = document.createElement("canvas");\n          canvas.width = Math.ceil(viewport.width);\n          canvas.height = Math.ceil(viewport.height);\n          const context = canvas.getContext("2d");\n          if (!context) throw new Error("Canvas rendering is unavailable.");\n          await page.render({ canvasContext: context, viewport }).promise;\n          const image = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG encoding failed.")), "image/png"));\n          output.push({ name: file.name.replace(/\\.pdf$/i, "") + "-page-" + pageNumber + ".png", blob: image });\n          page.cleanup();\n        }\n      } finally { await document.destroy(); }\n    }\n    return output;\n  }\n\n  if (operation === "compare-pdfs") {
+  if (operation === "pdf-to-images") {
+    const output: ProcessedFile[] = [];
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
+    for (const file of files) {
+      if (detectCategory(file) !== "pdf") throw new Error(file.name + " is not a PDF.");
+      const pdfDocument = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      try {
+        if (pdfDocument.numPages > MAX_PDF_PAGES) throw new Error("PDF exceeds the " + MAX_PDF_PAGES + "-page processing limit.");
+        for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
+          const page = await pdfDocument.getPage(pageNumber);
+          const viewport = page.getViewport({ scale: 1.5 });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Canvas rendering is unavailable.");
+          await page.render({ canvasContext: context, viewport }).promise;
+          const image = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG encoding failed.")), "image/png"));
+          output.push({ name: file.name.replace(/\.pdf$/i, "") + "-page-" + pageNumber + ".png", blob: image });
+          page.cleanup();
+        }
+      } finally { await pdfDocument.destroy(); }
+    }
+    return output;
+  }
+
+    if (operation === "compare-pdfs") {
     if (files.length < 2 || files.some(file => detectCategory(file) !== "pdf")) throw new Error("Select at least two PDF files to compare.");
     const details = [];
     for (const file of files) {
