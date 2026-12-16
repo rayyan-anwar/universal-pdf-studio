@@ -84,6 +84,31 @@ export async function getPdfTextFieldNames(file: File): Promise<string[]> {
   return form.getFields().filter((field): field is PDFTextField => field instanceof PDFTextField).map(field => field.getName());
 }
 
+/** Creates compact local page thumbnails for the visual page-order editor. */
+export async function getPdfPageThumbnails(file: File, limit = 100): Promise<{ pageCount: number; thumbnails: { page: number; src: string }[] }> {
+  if (detectCategory(file) !== "pdf") throw new Error("Choose a PDF file.");
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
+  const pdfDocument = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  try {
+    if (pdfDocument.numPages > MAX_PDF_PAGES) throw new Error("PDF exceeds the " + MAX_PDF_PAGES + "-page processing limit.");
+    const thumbnails: { page: number; src: string }[] = [];
+    for (let pageNumber = 1; pageNumber <= Math.min(pdfDocument.numPages, limit); pageNumber++) {
+      const page = await pdfDocument.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 0.24 });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas rendering is unavailable.");
+      await page.render({ canvasContext: context, viewport }).promise;
+      thumbnails.push({ page: pageNumber, src: canvas.toDataURL("image/jpeg", 0.55) });
+      page.cleanup();
+    }
+    return { pageCount: pdfDocument.numPages, thumbnails };
+  } finally { await pdfDocument.destroy(); }
+}
+
 /** Reads page count for the visual page-order editor without uploading the PDF. */
 export async function getPdfPageCount(file: File): Promise<number> {
   if (detectCategory(file) !== "pdf") throw new Error("Choose a PDF file.");
