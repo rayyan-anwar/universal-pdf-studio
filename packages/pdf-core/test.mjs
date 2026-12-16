@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
 import { unzipSync } from "fflate";
-import { detectCategory, getOperations, processFiles, packageProcessedFiles } from "./src/index.ts";
+import { detectCategory, getOperations, processFiles, packageProcessedFiles, MAX_INPUT_FILE_BYTES, MAX_BATCH_BYTES } from "./src/index.ts";
 
 const makePdf = async (count, name = "sample.pdf") => {
   const pdf = await PDFDocument.create();
@@ -11,6 +11,17 @@ const makePdf = async (count, name = "sample.pdf") => {
 const readPages = async file => (await PDFDocument.load(await file.blob.arrayBuffer())).getPageCount();
 
 assert.equal(detectCategory({ name: "report.pdf" }), "pdf");
+await assert.rejects(
+  () => processFiles("split", [{ name: "oversized.pdf", size: MAX_INPUT_FILE_BYTES + 1, type: "application/pdf" }]),
+  /100 MB or smaller/
+);
+await assert.rejects(
+  () => processFiles("merge", [
+    { name: "a.pdf", size: MAX_BATCH_BYTES, type: "application/pdf" },
+    { name: "b.pdf", size: 1, type: "application/pdf" }
+  ]),
+  /250 MB or smaller/
+);
 assert.equal(detectCategory({ name: "photo.jpeg" }), "image");
 assert.equal(getOperations("pdf").some(op => op.id === "extract"), true);
 assert.equal(getOperations("pdf").some(op => op.id === "clean-metadata"), true);
