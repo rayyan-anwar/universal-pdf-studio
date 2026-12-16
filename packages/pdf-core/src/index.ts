@@ -70,6 +70,7 @@ const operations: Operation[] = [
   { id: "fill-form", label: "Fill PDF text fields", description: "Fill existing AcroForm text fields in a PDF.", category: "pdf" },
   { id: "compare-pdfs", label: "Compare PDF details", description: "Compare file size, page count and document information for selected PDFs.", category: "pdf" },
   { id: "pdf-to-images", label: "PDF to PNG images", description: "Render every PDF page as a PNG image.", category: "pdf" },
+  { id: "ocr-pdf", label: "OCR scanned PDF", description: "Recognize text on scanned PDF pages and save it as a text file.", category: "pdf" },
   { id: "typed-signature", label: "Add typed signature", description: "Place a typed name on the last page (not a cryptographic signature).", category: "pdf" },
   { id: "image-to-pdf", label: "Images to PDF", description: "Combine browser-supported images into a PDF.", category: "image" },
   { id: "image-compress", label: "Compress images", description: "Re-encode images as optimized JPEG files.", category: "image" },
@@ -117,6 +118,39 @@ export async function processFiles(operation: string, files: File[], options: Pr
     throw new Error("The combined input size must be 250 MB or smaller.");
   }
 
+  if (operation === "ocr-pdf") {
+    const language = (options.text?.trim() || "eng").toLowerCase();
+    if (!["eng", "hin"].includes(language)) throw new Error("OCR language must be eng or hin.");
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
+    const worker = await createWorker(language);
+    try {
+      const output: ProcessedFile[] = [];
+      for (const file of files) {
+        if (detectCategory(file) !== "pdf") throw new Error(file.name + " is not a PDF.");
+        const pdfDocument = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+        try {
+          if (pdfDocument.numPages > MAX_PDF_PAGES) throw new Error("PDF exceeds the " + MAX_PDF_PAGES + "-page processing limit.");
+          const text: string[] = [];
+          for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
+            const page = await pdfDocument.getPage(pageNumber);
+            const viewport = page.getViewport({ scale: 1.5 });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Canvas rendering is unavailable.");
+            await page.render({ canvasContext: context, viewport }).promise;
+            const result = await worker.recognize(canvas);
+            text.push("Page " + pageNumber + "\n" + result.data.text);
+            page.cleanup();
+          }
+          output.push({ name: file.name.replace(/\.pdf$/i, "") + "-ocr.txt", blob: new Blob([text.join("\n\n")], { type: "text/plain;charset=utf-8" }) });
+        } finally { await pdfDocument.destroy(); }
+      }
+      return output;
+    } finally { await worker.terminate(); }
+  }
   if (operation === "pdf-to-images") {
     const output: ProcessedFile[] = [];
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
@@ -156,7 +190,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
   }
 
     // Reuse single-file validation for batch edits.
-  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "typed-signature", "pdf-to-images"].includes(operation)) {
+  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "typed-signature", "pdf-to-images", "ocr-pdf"].includes(operation)) {
     const output: ProcessedFile[] = [];
     for (const file of files) output.push(...await processFiles(operation, [file], options));
     return output;

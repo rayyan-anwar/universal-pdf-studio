@@ -21,7 +21,7 @@
 ## Feature-specific limitations
 - Metadata cleanup clears user-set Title, Author, Subject and Keywords entries from the PDF Info dictionary only. It does not scrub XMP metadata, attachments, annotations, embedded files, document history or all producer/creator/date fields.
 - Structural optimization rewrites the PDF and returns it only when the result is smaller. It is not image/font recompression.
-- Image OCR recognizes text from image files. Scanned-PDF OCR and searchable PDF output are not implemented.
+- Image OCR recognizes text from image files. Scanned-PDF OCR renders pages with PDF.js and exports recognized text to TXT. OCR worker and language assets may be fetched from a CDN. Searchable PDF output is not implemented.
 - Redaction is not implemented. A visual overlay is not a safe substitute for irreversible removal of underlying content.\n- Typed signatures are plain page text and provide no signer identity, certificate, timestamp, or cryptographic integrity.
 
 ## Release security checklist

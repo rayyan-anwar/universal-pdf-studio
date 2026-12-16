@@ -43,7 +43,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 
 ## P4 OCR
 - [x] Image OCR through Tesseract.js (English/Hindi language selection).
-- [ ] Scanned-PDF OCR.
+- [x] Scanned-PDF OCR to a separate text file (English/Hindi; requires PDF.js rendering and Tesseract language assets).
 - [ ] Searchable PDF output with a verified text layer.
 - [ ] Offline language/worker asset packaging and OCR progress/cancellation.
 
