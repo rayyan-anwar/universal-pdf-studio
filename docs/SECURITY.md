@@ -10,11 +10,12 @@
 
 ## Parser and resource risks
 - PDFs and images are untrusted input. A successful parse is not a security certification and does not make a file safe to open in another application.
-- Browser PDF processing is constrained by available device memory. There is currently no universal enforced file-size or page-count ceiling; very large or malformed inputs may consume substantial memory or fail.
+- Browser PDF processing is constrained by available device memory. The application currently rejects individual inputs above 100 MB, combined batches above 250 MB, and PDFs above 500 pages before processing. These are guardrails, not a guarantee against memory exhaustion on low-memory devices.
 - The processor must surface parser errors and must not silently return a partially processed document.
 - Encrypted/password-protected PDFs are not a supported password workflow. Do not bypass access controls or claim password removal/decryption support.
 - Never execute embedded PDF JavaScript, Office macros, scripts or archive contents.
 - ZIP output filenames must be sanitized and collisions handled before writing entries.
+- The web and desktop page-order editors provide drag-and-drop plus explicit Up/Down controls; a complete keyboard/screen-reader audit remains outstanding.
 - Revoke temporary object URLs after preview/download use and terminate OCR workers after processing.
 
 ## Feature-specific limitations

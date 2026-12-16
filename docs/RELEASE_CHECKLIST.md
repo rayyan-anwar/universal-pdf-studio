@@ -3,9 +3,9 @@
 This checklist is intentionally conservative. A green CI build is not a production release.
 
 ## Build and artifact
-- [x] Core processor tests and TypeScript typechecks pass in GitHub Actions run #98.
-- [x] Web production build passes in run #98.
-- [x] Desktop frontend build and Rust unit tests pass in run #98.
+- [x] Core processor tests and TypeScript typechecks pass in GitHub Actions run #116.
+- [x] Web production build passes in run #116.
+- [x] Desktop frontend build and Rust unit tests pass in run #116.
 - [x] Windows Tauri bundle is uploaded as artifact `universal-pdf-studio-windows-installers`.
 - [ ] Download the artifact and inspect its contents on a clean Windows machine.
 - [ ] Install, launch, use a representative PDF operation, close and relaunch.
@@ -20,7 +20,7 @@ This checklist is intentionally conservative. A green CI build is not a producti
 - [ ] Complete a documented privacy/security review.
 
 ## Quality and accessibility
-- [ ] Keyboard-only navigation across web and desktop.
+- [ ] Complete keyboard-only navigation audit across web and desktop (page ordering now has Up/Down controls).
 - [ ] Screen-reader labels, focus order, contrast and zoom checks.
 - [ ] Test narrow phone, tablet and desktop layouts.
 - [ ] Cross-browser web smoke tests.
