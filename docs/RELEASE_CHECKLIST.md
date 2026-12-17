@@ -12,15 +12,17 @@ This checklist is intentionally conservative. A green CI build is not a producti
 - [ ] Test uninstall and confirm no unexpected user-document copies remain.
 
 ## Security and privacy
-- [ ] Review Tauri capability permissions, CSP, external navigation and command surface.
+- [x] Source-review current Tauri capability permissions and native command surface (see `docs/P0_AUDIT.md`).
+- [ ] Independently review CSP, external navigation and any future plugin/command additions.
 - [ ] Verify network activity for normal PDF processing and OCR separately.
 - [ ] Review dependency advisories and license obligations.
 - [ ] Test malformed, empty, encrypted and large PDFs on supported devices.
 - [ ] Confirm failure paths do not leave temporary files or object URLs.
-- [ ] Complete a documented privacy/security review.
+- [x] Record a source-level privacy/security review and residual risks in `docs/P0_AUDIT.md`.
+- [ ] Complete independent security review, dependency-advisory triage and network capture.
 
 ## Quality and accessibility
-- [ ] Complete keyboard-only navigation audit across web and desktop (page ordering now has Up/Down controls).
+- [ ] Complete manual keyboard-only and screen-reader navigation audit across web and desktop (page ordering now has Up/Down controls and labelled controls).
 - [ ] Screen-reader labels, focus order, contrast and zoom checks.
 - [ ] Test narrow phone, tablet and desktop layouts.
 - [ ] Cross-browser web smoke tests.
