@@ -17,7 +17,7 @@ const ENCRYPTED_PDF_MESSAGE = "This PDF is password-protected or encrypted. Pass
 function assertPdfNotEncryptedBytes(data: ArrayBuffer): void {
   const bytes = new Uint8Array(data);
   const tail = new TextDecoder("latin1").decode(bytes.subarray(Math.max(0, bytes.length - 65536)));
-  if (/\\/Encrypt\\s+(?:\\d+\\s+\\d+\\s+R|<<)/.test(tail)) {
+  if (/\/Encrypt\s+(?:\d+\s+\d+\s+R|<<)/.test(tail)) {
     throw new Error(ENCRYPTED_PDF_MESSAGE);
   }
 }
