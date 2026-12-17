@@ -10,7 +10,7 @@
 - Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
 - JPG/PNG to PDF, plus browser-decoded WebP/GIF/BMP/AVIF/TIFF conversion where supported; JPEG recompression with quality control.
 - Image OCR and scanned-PDF OCR to a separate text file using Tesseract.js (English/Hindi); OCR assets may be fetched from a CDN. This does not create a searchable PDF text layer.
-- PDF page-to-PNG export using PDF.js; rendered page thumbnail helper exists but is not yet wired into the page-order UI.
+- PDF page-to-PNG export using PDF.js; web and desktop page-order editors render local thumbnail previews for the first 100 pages, with page-number controls retained for keyboard operation.
 - Fill existing AcroForm text fields; typed signature placement as plain page content (not cryptographic); PDF detail comparison of size, page count, title and author (not page-content comparison).
 - Browser PDF preview; ZIP packaging for multi-file outputs with duplicate filename handling.
 - Input safeguards: 100 MB per file, 250 MB combined batch, 500 pages per PDF. Password-protected PDFs receive a clear unsupported-operation message.
@@ -33,7 +33,6 @@
 - Searchable PDF OCR output, offline OCR assets, progress and cancellation.
 - PDF repair and visual/content comparison.
 - Mixed-category queued batch workflows.
-- Rendered page thumbnails integrated into web and desktop page-order editors.
 - qpdf native backend, including encryption/linearization/repair workflows.
 - Full accessibility audit, formal security review, cross-browser/platform validation, signed installers, macOS packaging and clean-machine installer testing.
 
