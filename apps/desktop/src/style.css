@@ -4,3 +4,10 @@
 .page-order-item{display:inline-flex;align-items:center;gap:3px}.page-move{display:flex;flex-direction:column;gap:2px}.page-move button{min-height:22px;padding:0 6px;border:1px solid #ffffff30;border-radius:5px;background:#ffffff12;color:#fff;font-size:12px}.page-move button:disabled{opacity:.35}
 
 .page-order-list .page-chip{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:76px;min-height:110px}.page-thumbnail{display:block;width:64px;height:82px;object-fit:contain;background:#f1f1f1;border:1px solid #ffffff30;border-radius:4px}.page-order-item{align-items:flex-start}
+
+/* Keyboard and assistive-technology affordances for the visually compact file picker. */
+.add:focus-visible{outline:3px solid #f2a39b;outline-offset:4px}
+.add input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.add:focus-within{outline:3px solid #f2a39b;outline-offset:4px}
+.dock button:focus-visible,.actions button:focus-visible,.panel button:focus-visible{outline:3px solid #f2a39b;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
