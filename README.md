@@ -27,3 +27,7 @@ A free-first document workspace with two distinct experiences:
 - P7: installers, cross-platform tests and release.
 
 See `docs/ROADMAP.md`, `docs/ARCHITECTURE.md` and `docs/SECURITY.md`.
+
+## Open-source reuse
+
+The project reuses maintained libraries rather than copying complete applications blindly. Direct dependency notices and candidate integration decisions are tracked in [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md) and [`docs/OPEN_SOURCE_INTEGRATION.md`](docs/OPEN_SOURCE_INTEGRATION.md). qpdf is the next native-engine proof-of-concept candidate; it is not integrated yet.

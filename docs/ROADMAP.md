@@ -32,12 +32,14 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Structural PDF rewrite with measured size guard (not deep image/font compression).
 - [ ] Advanced PDF compression by recompressing embedded page images and fonts.
 - [x] PDF pages to PNG image export using PDF.js rendering (browser runtime required).
-- [ ] Office document conversion engine evaluation and implementation.
+- [ ] Office document conversion engine evaluation and implementation (LibreOffice is a candidate; native runtime size and licensing/deployment need evaluation).
 
 ## P3 Editing and security
 - [x] Text watermark and page numbering.
-- [x] Add a typed signature as page content (not a cryptographic signature).\n- [ ] Annotation editor (PDF-native notes, highlights and shapes).
-- [x] Fill existing AcroForm text fields (text fields only; other field types remain pending).\n- [ ] Form field creation and editing beyond existing text fields.
+- [x] Add a typed signature as page content (not a cryptographic signature).
+- [ ] Annotation editor (PDF-native notes, highlights and shapes).
+- [x] Fill existing AcroForm text fields (text fields only; other field types remain pending).
+- [ ] Form field creation and editing beyond existing text fields.
 - [ ] Encryption and authorized password operations.
 - [ ] True irreversible redaction with verification.
 
@@ -50,7 +52,10 @@ A feature is complete only after implementation and output tests pass. Do not ex
 ## P5-P7
 - [x] Package multi-file processing results into a ZIP archive in both web and desktop apps, with duplicate-filename handling and archive integrity tests.
 - [ ] Batch workflows for mixed file types and queued processing.
-- [x] Compare PDF file size, page count, title and author in a text report (does not compare page contents).\n- [ ] PDF repair and visual/content comparison tools.
+- [x] Compare PDF file size, page count, title and author in a text report (does not compare page contents).
+- [ ] PDF repair and visual/content comparison tools.
 - [ ] Cross-browser and cross-platform validation.
+- [x] Open-source reuse audit and direct-dependency notice register.
+- [ ] qpdf native-backend proof of concept (Apache-2.0; not yet bundled or wired into the app).
 - [ ] Signed Windows installer, macOS packaging and release.
 - [ ] End-user installer testing and accessibility/security audit.

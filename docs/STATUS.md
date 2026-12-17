@@ -1,39 +1,44 @@
 # Implementation status
 
 ## Verified implemented
+
 - Conventional web interface; circular FileDock is desktop-only.
 - Desktop FileDock category selection, file selection and drag/drop.
-- Native desktop PDF inspection is implemented in Rust with `lopdf`; the desktop UI invokes the Rust command to validate selected PDFs and report page count and file size. This is not yet the desktop editing engine.
+- Native desktop PDF inspection is implemented in Rust with `lopdf`; desktop UI invokes the Rust command to validate selected PDFs and report page count and file size. This is not yet the desktop editing engine.
 - Shared local file detection for PDF, images, Word, spreadsheets, presentations, text, archives and other files.
-- PDF merge, split (including multiple PDFs in one batch), extract selected pages, remove selected pages, reorder pages by a validated full sequence, rotate all or selected pages by custom 90° increments, page numbering, text watermark and standard PDF Info metadata cleanup.
+- PDF merge, split (including multiple PDFs in one batch), extract selected pages, remove selected pages, reorder pages by validated full sequence, rotate all or selected pages by custom 90° increments, page numbering, text watermark and standard PDF Info metadata cleanup.
 - Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
-- JPG/PNG to PDF, plus browser-decoded WebP/GIF/BMP/AVIF/TIFF conversion where the current browser supports decoding; JPEG recompression with quality control; image-to-text OCR using Tesseract.js.
-- Browser PDF preview.
-- PDF processor tests cover merge, single/batch split, extract, remove, reorder (including invalid-order rejection), all/selected-page rotation including custom positive/negative angles and invalid-angle rejection, metadata cleanup, page numbering, watermark, empty/malformed input rejection and a 64-page split regression.
-- Invalid page numbers and duplicate selections are rejected rather than silently ignored; watermark input is capped at 120 characters. Metadata cleanup clears user-set title, author, subject and keywords from the PDF Info dictionary; the PDF library may add its own producer/creator/date fields. It does not remove XMP metadata or embedded file attachments.
-- Multi-file outputs are packaged into a ZIP archive in both web and desktop apps, with duplicate filename handling and ZIP integrity tests.
-- Rust native command tests reject empty and malformed PDF input; Windows CI runs `cargo test`.
-- Web UI includes visible keyboard focus styles, 44px button targets, narrow-screen layout safeguards and reduced-motion handling. This is an initial accessibility improvement, not a completed WCAG audit.
-- Image classification and image-to-PDF validation accept common image extensions even when the browser supplies no MIME type, including BMP and AVIF; OCR language input is restricted to English (`eng`) and Hindi (`hin`), and JPEG quality rejects non-finite values.
+- JPG/PNG to PDF, plus browser-decoded WebP/GIF/BMP/AVIF/TIFF conversion where supported; JPEG recompression with quality control.
+- Image OCR and scanned-PDF OCR to a separate text file using Tesseract.js (English/Hindi); OCR assets may be fetched from a CDN. This does not create a searchable PDF text layer.
+- PDF page-to-PNG export using PDF.js; rendered page thumbnail helper exists but is not yet wired into the page-order UI.
+- Fill existing AcroForm text fields; typed signature placement as plain page content (not cryptographic); PDF detail comparison of size, page count, title and author (not page-content comparison).
+- Browser PDF preview; ZIP packaging for multi-file outputs with duplicate filename handling.
+- Input safeguards: 100 MB per file, 250 MB combined batch, 500 pages per PDF. Password-protected PDFs receive a clear unsupported-operation message.
+- Web and desktop initial accessibility improvements: keyboard focus, 44px button targets, narrow-screen layout safeguards, reduced-motion handling and keyboard page-reordering controls. A complete WCAG audit remains pending.
+- Rust native command tests reject empty and malformed PDF input; CI runs Rust tests and Windows packaging.
+- No Python runtime or Python processing scripts are used. Browser processing is TypeScript; native desktop PDF inspection is Rust.
+
+## Open-source integration audit
+
+- Existing direct dependencies and upstream licence references are recorded in `docs/THIRD_PARTY_NOTICES.md`.
+- Reuse decisions and candidate projects are recorded in `docs/OPEN_SOURCE_INTEGRATION.md`.
+- qpdf is approved for a native-backend proof of concept because it is Apache-2.0; it is not yet bundled or integrated.
+- No third-party application source has been copied into the repository in this audit. Existing libraries are reused through their package dependencies and APIs.
 
 ## Not implemented or not verified
-- Scanned-PDF OCR and searchable PDF output. Image OCR currently uses Tesseract.js and may fetch worker/language assets from a CDN.
-- Advanced PDF compression (embedded images/fonts), PDF-to-image export and Word/Excel/PowerPoint conversion.
-- Visual drag-and-drop page-order editor is implemented in web and desktop, with Up/Down controls for keyboard-accessible reordering; rendered page-content thumbnails, annotations, signatures, form editing, true irreversible redaction, encryption/password operations, comparison and repair remain pending.
-- Mixed-category queued batch workflows, complete accessibility audit, formal security review, offline OCR asset packaging, release signing, macOS packaging and clean-machine installer testing.
-- Input safeguards now reject files over 100 MB, batches over 250 MB and PDFs over 500 pages before expensive processing. Password-protected PDFs receive a clear unsupported-operation message. These limits reduce, but do not eliminate, browser memory risk. An encrypted-PDF fixture is still pending.
-- Windows installer artifact was successfully built and uploaded in CI run #98. A clean Windows machine install/launch smoke test and signed public release remain pending.
 
-## Implementation language
-- No Python runtime or Python processing scripts are used by this project.
-- Web interface and browser-local processing remain TypeScript because they execute in the browser; native desktop PDF inspection is Rust. The full PDF processing engine is not yet Rust. Future native desktop processing should be added to the Rust backend rather than introducing Python.
+- Advanced PDF compression by recompressing embedded images/fonts.
+- Office document conversion (Word/Excel/PowerPoint).
+- PDF-native annotations; full form creation/editing; encryption/password operations; verified irreversible redaction.
+- Searchable PDF OCR output, offline OCR assets, progress and cancellation.
+- PDF repair and visual/content comparison.
+- Mixed-category queued batch workflows.
+- Rendered page thumbnails integrated into web and desktop page-order editors.
+- qpdf native backend, including encryption/linearization/repair workflows.
+- Full accessibility audit, formal security review, cross-browser/platform validation, signed installers, macOS packaging and clean-machine installer testing.
 
 ## Verification
-- GitHub Actions run #116: [successful workflow](https://github.com/rayyan-anwar/universal-pdf-studio/actions/runs/49795449838). Core tests, web production build, desktop frontend build, Rust tests and Windows Tauri packaging all passed. Run #117 is verifying the subsequent keyboard-reordering and image-validation fixes.
-- GitHub Actions run #98: [successful workflow](https://github.com/rayyan-anwar/universal-pdf-studio/actions/runs/49549982142). Core tests/typechecks, web production build, desktop frontend build, Rust tests and Windows Tauri packaging all passed.
-- Run #98 uploaded Windows artifact ID `16884312165`, size 5,279,611 bytes, SHA-256 `28bc79b20098d422d3d4ceb03cb751724073698e4978bd5820abdd373d88447b`. It expires 2027-03-15.
-- Run #98 built commit `5a298546bc761342f8d0dbbfd9a67e09083630ce`. A later documentation-only commit clarified metadata cleanup scope.
-- CI build success does not replace a real install/launch test on a clean Windows machine.
-- The icon generation step creates platform assets from `apps/desktop/src-tauri/icons/app-icon.svg`.
 
-A build is not a release until installer packaging, artifact upload, and a real install/launch smoke test all succeed.
+- Latest verified workflow at the time of this status update: [GitHub Actions run #131](https://github.com/rayyan-anwar/universal-pdf-studio/actions/runs/49799068751). The `checks` and `windows-installer` jobs passed for commit `a8a0bc9d121b0c4ac2ad01a5faa1a3094372f98e`.
+- CI success does not replace real install/launch testing on a clean Windows machine or validation on macOS/Linux.
+- A build is not a release until installer packaging, artifact upload, and real install/launch smoke tests succeed.
