@@ -6,9 +6,10 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Separate conventional web workspace and desktop-only circular FileDock.
 - [x] Shared file classification and processing package.
 - [x] CI for typechecks, processor tests and production frontend builds.
-- [ ] Full accessibility, responsive-device and keyboard-navigation audit.
-- [x] Initial keyboard focus, touch-target, narrow-screen, reduced-motion and keyboard page-reordering controls.
-- [ ] Privacy/security review and release documentation (security baseline documented; formal review remains open).
+- [ ] Manual WCAG 2.2 AA accessibility audit with screen readers, zoom, contrast and real-device keyboard-only testing.
+- [x] Source-level accessibility pass: explicit file-picker labels, named page-order groups, FileDock expanded/pressed states, keyboard activation, visible focus, 44px targets, narrow-screen safeguards and reduced-motion handling.
+- [x] Source-level privacy/security review and release documentation baseline; findings recorded in `docs/P0_AUDIT.md`.
+- [ ] Independent security review, dependency-advisory triage and real-device network/privacy verification.
 
 ## P1 Core PDF
 - [x] PDF merge.
@@ -20,11 +21,11 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Browser PDF preview.
 - [x] Reorder pages by entering a complete page-number sequence (validated and tested).
 - [x] Batch split multiple PDFs into individual page files with ZIP packaging.
-- [x] Visual drag-and-drop page-order editor with keyboard-accessible Up/Down controls (page tiles; PDF content thumbnails remain pending).
+- [x] Visual drag-and-drop page-order editor with keyboard-accessible Up/Down controls and rendered PDF thumbnails.
 - [x] Rendered PDF page thumbnails in web and desktop drag-reorder editors (first 100 pages; local rendering; graceful fallback for remaining pages or rendering errors).
 - [x] Automated empty/malformed PDF and larger page-count regression coverage.
 - [x] Enforce per-file (100 MB), batch (250 MB) and PDF page-count (500) safety limits; report password-protected PDFs clearly.
-- [ ] Encrypted-PDF regression fixture and explicit encrypted-file handling.
+- [x] Encrypted-PDF regression fixture and explicit standard-trailer encryption detection before PDF-lib/PDF.js parsing; password workflows remain unsupported.
 
 ## P2 Compression and conversion
 - [x] JPG/PNG to PDF, plus browser-decodable WebP/GIF/BMP/AVIF/TIFF conversion where supported.
