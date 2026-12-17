@@ -11,16 +11,29 @@ export const MAX_INPUT_FILE_BYTES = 100 * 1024 * 1024;
 export const MAX_BATCH_BYTES = 250 * 1024 * 1024;
 export const MAX_PDF_PAGES = 500;
 
+const ENCRYPTED_PDF_MESSAGE = "This PDF is password-protected or encrypted. Password-based PDF processing is not supported yet.";
+
+/** Detect the standard trailer encryption entry before handing untrusted bytes to a parser. */
+function assertPdfNotEncryptedBytes(data: ArrayBuffer): void {
+  const bytes = new Uint8Array(data);
+  const tail = new TextDecoder("latin1").decode(bytes.subarray(Math.max(0, bytes.length - 65536)));
+  if (/\\/Encrypt\\s+(?:\\d+\\s+\\d+\\s+R|<<)/.test(tail)) {
+    throw new Error(ENCRYPTED_PDF_MESSAGE);
+  }
+}
+
 async function loadPdf(file: File): Promise<PDFDocument> {
   try {
-    const document = await PDFDocument.load(await file.arrayBuffer());
+    const bytes = await file.arrayBuffer();
+    assertPdfNotEncryptedBytes(bytes);
+    const document = await PDFDocument.load(bytes);
     if (document.getPageCount() > MAX_PDF_PAGES) {
       throw new Error(`PDF exceeds the ${MAX_PDF_PAGES}-page processing limit.`);
     }
     return document;
   } catch (error) {
     if (error instanceof Error && /encrypted/i.test(error.message)) {
-      throw new Error("This PDF is password-protected. Password-based PDF processing is not supported yet.");
+      throw new Error(ENCRYPTED_PDF_MESSAGE);
     }
     throw error;
   }
@@ -89,7 +102,9 @@ export async function getPdfPageThumbnails(file: File, limit = 100): Promise<{ p
   if (detectCategory(file) !== "pdf") throw new Error("Choose a PDF file.");
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
-  const pdfDocument = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const data = await file.arrayBuffer();
+  assertPdfNotEncryptedBytes(data);
+  const pdfDocument = await pdfjs.getDocument({ data }).promise;
   try {
     if (pdfDocument.numPages > MAX_PDF_PAGES) throw new Error("PDF exceeds the " + MAX_PDF_PAGES + "-page processing limit.");
     const thumbnails: { page: number; src: string }[] = [];
@@ -153,7 +168,9 @@ export async function processFiles(operation: string, files: File[], options: Pr
       const output: ProcessedFile[] = [];
       for (const file of files) {
         if (detectCategory(file) !== "pdf") throw new Error(file.name + " is not a PDF.");
-        const pdfDocument = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+        const data = await file.arrayBuffer();
+        assertPdfNotEncryptedBytes(data);
+        const pdfDocument = await pdfjs.getDocument({ data }).promise;
         try {
           if (pdfDocument.numPages > MAX_PDF_PAGES) throw new Error("PDF exceeds the " + MAX_PDF_PAGES + "-page processing limit.");
           const text: string[] = [];
@@ -182,7 +199,9 @@ export async function processFiles(operation: string, files: File[], options: Pr
     pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
     for (const file of files) {
       if (detectCategory(file) !== "pdf") throw new Error(file.name + " is not a PDF.");
-      const pdfDocument = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+      const data = await file.arrayBuffer();
+      assertPdfNotEncryptedBytes(data);
+      const pdfDocument = await pdfjs.getDocument({ data }).promise;
       try {
         if (pdfDocument.numPages > MAX_PDF_PAGES) throw new Error("PDF exceeds the " + MAX_PDF_PAGES + "-page processing limit.");
         for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
