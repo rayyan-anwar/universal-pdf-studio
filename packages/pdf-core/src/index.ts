@@ -347,7 +347,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
         page.drawText(safeLine, { x: margin, y, size: fontSize, font, color: rgb(0, 0, 0), maxWidth: pageWidth - margin * 2 });
         y -= lineHeight;
       }
-      output.push({ name: file.name.replace(/\\.(txt|md|csv)$/i, "") + ".pdf", blob: pdfBlob(await document.save({ useObjectStreams: true })) });
+      output.push({ name: file.name.replace(/\.(txt|md|csv)$/i, "") + ".pdf", blob: pdfBlob(await document.save({ useObjectStreams: true })) });
     }
     return output;
   }
