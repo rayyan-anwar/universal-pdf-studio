@@ -84,6 +84,7 @@ const operations: Operation[] = [
   { id: "compare-pdfs", label: "Compare PDF details", description: "Compare file size, page count and document information for selected PDFs.", category: "pdf" },
   { id: "pdf-to-images", label: "PDF to PNG images", description: "Render every PDF page as a PNG image.", category: "pdf" },
   { id: "ocr-pdf", label: "OCR scanned PDF", description: "Recognize text on scanned PDF pages and save it as a text file.", category: "pdf" },
+  { id: "ocr-searchable-pdf", label: "Create searchable PDF", description: "Rebuild scanned pages with an OCR text layer (English only).", category: "pdf" },
   { id: "typed-signature", label: "Add typed signature", description: "Place a typed name on the last page (not a cryptographic signature).", category: "pdf" },
   { id: "image-to-pdf", label: "Images to PDF", description: "Combine browser-supported images into a PDF.", category: "image" },
   { id: "image-compress", label: "Compress images", description: "Re-encode images as optimized JPEG files.", category: "image" },
@@ -156,6 +157,67 @@ export async function processFiles(operation: string, files: File[], options: Pr
   }
   if (totalBytes > MAX_BATCH_BYTES) {
     throw new Error("The combined input size must be 250 MB or smaller.");
+  }
+
+  if (operation === "ocr-searchable-pdf") {
+    const language = (options.text?.trim() || "eng").toLowerCase();
+    if (language !== "eng") throw new Error("Searchable PDF currently supports English OCR only. Use OCR scanned PDF for English or Hindi text output.");
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
+    const worker = await createWorker(language);
+    try {
+      const output: ProcessedFile[] = [];
+      for (const file of files) {
+        if (detectCategory(file) !== "pdf") throw new Error(file.name + " is not a PDF.");
+        const data = await file.arrayBuffer();
+        assertPdfNotEncryptedBytes(data);
+        const source = await pdfjs.getDocument({ data }).promise;
+        try {
+          if (source.numPages > MAX_PDF_PAGES) throw new Error("PDF exceeds the " + MAX_PDF_PAGES + "-page processing limit.");
+          const rebuilt = await PDFDocument.create();
+          const font = await rebuilt.embedFont(StandardFonts.Helvetica);
+          for (let pageNumber = 1; pageNumber <= source.numPages; pageNumber++) {
+            const page = await source.getPage(pageNumber);
+            const scale = 1.5;
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Canvas rendering is unavailable.");
+            await page.render({ canvasContext: context, viewport }).promise;
+            const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Page image encoding failed.")), "image/png"));
+            const image = await rebuilt.embedPng(await png.arrayBuffer());
+            const width = viewport.width / scale;
+            const height = viewport.height / scale;
+            const outputPage = rebuilt.addPage([width, height]);
+            outputPage.drawImage(image, { x: 0, y: 0, width, height });
+            const recognized = await worker.recognize(canvas);
+            for (const word of recognized.data.words ?? []) {
+              const text = String(word.text ?? "").trim();
+              const box = word.bbox;
+              if (!text || !box || !Number.isFinite(box.x0) || !Number.isFinite(box.y0) || !Number.isFinite(box.x1) || !Number.isFinite(box.y1)) continue;
+              const fontSize = Math.max(4, Math.min(36, (box.y1 - box.y0) / scale));
+              try {
+                outputPage.drawText(text, {
+                  x: Math.max(0, box.x0 / scale),
+                  y: Math.max(0, height - box.y1 / scale),
+                  size: fontSize,
+                  font,
+                  color: rgb(0, 0, 0),
+                  opacity: 0.015
+                });
+              } catch {
+                // Ignore words that cannot be encoded by the embedded standard font.
+              }
+            }
+            page.cleanup();
+          }
+          output.push({ name: file.name.replace(/\\.pdf$/i, "") + "-searchable.pdf", blob: pdfBlob(await rebuilt.save({ useObjectStreams: true })) });
+        } finally { await source.destroy(); }
+      }
+      return output;
+    } finally { await worker.terminate(); }
   }
 
   if (operation === "ocr-pdf") {
@@ -234,7 +296,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
   }
 
     // Reuse single-file validation for batch edits.
-  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "typed-signature", "pdf-to-images", "ocr-pdf"].includes(operation)) {
+  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "typed-signature", "pdf-to-images", "ocr-pdf", "ocr-searchable-pdf"].includes(operation)) {
     const output: ProcessedFile[] = [];
     for (const file of files) output.push(...await processFiles(operation, [file], options));
     return output;
