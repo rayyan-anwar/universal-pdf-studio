@@ -321,7 +321,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
   }
 
   if (operation === "text-to-pdf") {
-    const inputs = files.filter(file => ["text/plain", "text/csv", "text/markdown", ""].includes(file.type) || /\\.(txt|md|csv)$/i.test(file.name));
+    const inputs = files.filter(file => ["text/plain", "text/csv", "text/markdown", ""].includes(file.type) || /\.(txt|md|csv)$/i.test(file.name));
     if (inputs.length !== files.length) throw new Error("Choose only TXT, Markdown or CSV files.");
     const output: ProcessedFile[] = [];
     for (const file of inputs) {
@@ -337,13 +337,13 @@ export async function processFiles(operation: string, files: File[], options: Pr
       let page = document.addPage([pageWidth, pageHeight]);
       let y = pageHeight - margin;
       const lines: string[] = [];
-      for (const rawLine of source.replace(/\\t/g, "    ").split(/\\r?\\n/)) {
+      for (const rawLine of source.replace(/\t/g, "    ").split(/\r?\n/)) {
         if (!rawLine) { lines.push(""); continue; }
         for (let index = 0; index < rawLine.length; index += maxChars) lines.push(rawLine.slice(index, index + maxChars));
       }
       for (const line of lines) {
         if (y < margin) { page = document.addPage([pageWidth, pageHeight]); y = pageHeight - margin; }
-        const safeLine = line.replace(/[^\\x20-\\xFF]/g, "?");
+        const safeLine = line.replace(/[^\x20-\xFF]/g, "?");
         page.drawText(safeLine, { x: margin, y, size: fontSize, font, color: rgb(0, 0, 0), maxWidth: pageWidth - margin * 2 });
         y -= lineHeight;
       }
