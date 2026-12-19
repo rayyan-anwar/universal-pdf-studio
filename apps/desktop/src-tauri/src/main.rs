@@ -8,6 +8,26 @@ struct PdfInspection {
 }
 
 #[tauri::command]
+fn optimize_pdf_native(data: Vec<u8>) -> Result<Vec<u8>, String> {
+    if data.is_empty() {
+        return Err("The selected PDF is empty.".into());
+    }
+    let mut document = Document::load_mem(&data)
+        .map_err(|error| format!("Could not read this PDF: {error}"))?;
+    if document.get_pages().is_empty() {
+        return Err("This PDF does not contain any pages.".into());
+    }
+    document.compress();
+    let mut output = Vec::new();
+    document.save_to(&mut output)
+        .map_err(|error| format!("Could not write the optimized PDF: {error}"))?;
+    if output.is_empty() {
+        return Err("The optimized PDF output is empty.".into());
+    }
+    Ok(output)
+}
+
+#[tauri::command]
 fn inspect_pdf(data: Vec<u8>) -> Result<PdfInspection, String> {
     if data.is_empty() {
         return Err("The selected PDF is empty.".into());
@@ -26,7 +46,7 @@ fn inspect_pdf(data: Vec<u8>) -> Result<PdfInspection, String> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![inspect_pdf])
+        .invoke_handler(tauri::generate_handler![inspect_pdf, optimize_pdf_native])
         .run(tauri::generate_context!())
         .expect("failed to run Universal PDF Studio");
 }
