@@ -34,7 +34,8 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Native desktop Rust stream rewrite/compression using lopdf; does not downsample embedded images or recompress image pixels.
 - [ ] Advanced PDF compression by recompressing embedded page images and fonts.
 - [x] PDF pages to PNG image export using PDF.js rendering (browser runtime required).
-- [ ] Office document conversion engine evaluation and implementation (LibreOffice is a candidate; native runtime size and licensing/deployment need evaluation).
+- [x] TXT, Markdown and CSV to paginated PDF conversion (plain text layout; not native spreadsheet formatting).
+- [ ] Word, Excel and PowerPoint conversion engine evaluation and implementation (LibreOffice is a candidate; native runtime size and licensing/deployment need evaluation).
 
 ## P3 Editing and security
 - [x] Text watermark and page numbering.
