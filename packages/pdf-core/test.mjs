@@ -33,6 +33,7 @@ await assert.rejects(() => processFiles("split", [encryptedLikePdf]), /password-
 assert.equal(getOperations("pdf").some(op => op.id === "extract"), true);
 assert.equal(getOperations("pdf").some(op => op.id === "clean-metadata"), true);
 assert.equal(getOperations("pdf").some(op => op.id === "fill-form"), true);
+assert.equal(getOperations("pdf").some(op => op.id === "ocr-searchable-pdf"), true);
 
 const batch = await packageProcessedFiles([
   { name: "first.txt", blob: new Blob(["first"]) },
