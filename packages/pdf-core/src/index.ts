@@ -213,7 +213,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
             }
             page.cleanup();
           }
-          output.push({ name: file.name.replace(/\\.pdf$/i, "") + "-searchable.pdf", blob: pdfBlob(await rebuilt.save({ useObjectStreams: true })) });
+          output.push({ name: file.name.replace(/\.pdf$/i, "") + "-searchable.pdf", blob: pdfBlob(await rebuilt.save({ useObjectStreams: true })) });
         } finally { await source.destroy(); }
       }
       return output;
