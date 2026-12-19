@@ -35,6 +35,7 @@ assert.equal(getOperations("pdf").some(op => op.id === "clean-metadata"), true);
 assert.equal(getOperations("pdf").some(op => op.id === "fill-form"), true);
 assert.equal(getOperations("pdf").some(op => op.id === "ocr-searchable-pdf"), true);
 assert.equal(getOperations("text").some(op => op.id === "text-to-pdf"), true);
+assert.equal(getOperations("spreadsheet").some(op => op.id === "csv-to-pdf"), true);
 
 const batch = await packageProcessedFiles([
   { name: "first.txt", blob: new Blob(["first"]) },
@@ -152,6 +153,9 @@ assert.equal(await readPages(largeSplit[63]), 1);
 const textOutput = await processFiles("text-to-pdf", [new File(["Universal PDF Studio\\nCSV,TXT,Markdown"], "notes.txt", { type: "text/plain" })]);
 assert.equal(textOutput[0].name, "notes.pdf");
 assert.equal(await readPages(textOutput[0]), 1);
+const csvOutput = await processFiles("csv-to-pdf", [new File(["name,score\\nA,10"], "scores.csv", { type: "text/csv" })]);
+assert.equal(csvOutput[0].name, "scores.pdf");
+assert.equal(await readPages(csvOutput[0]), 1);
 await assert.rejects(() => processFiles("text-to-pdf", [three]), /only TXT, Markdown or CSV/);
 
 console.log("pdf-core self-test passed");
