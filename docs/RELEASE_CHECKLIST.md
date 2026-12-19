@@ -3,9 +3,9 @@
 This checklist is intentionally conservative. A green CI build is not a production release.
 
 ## Build and artifact
-- [x] Core processor tests and TypeScript typechecks pass in GitHub Actions run #146.
-- [x] Web production build passes in run #116.
-- [x] Desktop frontend build and Rust unit tests pass in run #116.
+- [x] Core processor tests and TypeScript typechecks pass in GitHub Actions run #154.
+- [x] Web production build passes in run #154.
+- [x] Desktop frontend build and Rust unit tests pass in run #154.
 - [x] Windows Tauri bundle is uploaded as artifact `universal-pdf-studio-windows-installers`.
 - [ ] Download the artifact and inspect its contents on a clean Windows machine.
 - [ ] Install, launch, use a representative PDF operation, close and relaunch.
