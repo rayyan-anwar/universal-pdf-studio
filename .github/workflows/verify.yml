@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -39,6 +42,9 @@ jobs:
       - name: Generate platform icons
         working-directory: apps/desktop
         run: pnpm exec tauri icon src-tauri/icons/app-icon.svg --output src-tauri/icons
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
       - run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
       - run: pnpm --filter @ups/desktop build:desktop
       - uses: actions/upload-artifact@v4
