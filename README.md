@@ -31,3 +31,8 @@ See `docs/ROADMAP.md`, `docs/ARCHITECTURE.md` and `docs/SECURITY.md`.
 ## Open-source reuse
 
 The project reuses maintained libraries rather than copying complete applications blindly. Direct dependency notices and candidate integration decisions are tracked in [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md) and [`docs/OPEN_SOURCE_INTEGRATION.md`](docs/OPEN_SOURCE_INTEGRATION.md). qpdf is the next native-engine proof-of-concept candidate; it is not integrated yet.
+
+
+## OCR output formats
+
+Scanned PDFs can be OCR-processed to TXT in English or Hindi. English OCR can also rebuild a searchable PDF by rasterizing each source page and placing a low-opacity text layer over it. This does not preserve original vector content and OCR results require review. OCR assets may be downloaded at runtime; offline OCR is not guaranteed.
