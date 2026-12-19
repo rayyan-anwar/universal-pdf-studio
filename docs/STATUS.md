@@ -51,3 +51,8 @@
 ## AcroForm text-field creation
 
 The web and desktop PDF toolsets now support adding a named fillable text field to page 1 of a PDF, with an optional initial value. Field names are validated and duplicates are rejected. This does not create checkbox, radio, dropdown, signature or other widget types.
+
+
+## Text document conversion
+
+TXT, Markdown and CSV files can now be converted to paginated PDFs in both the web and desktop workspaces. This renders the source as plain text, not a formatted spreadsheet or native Office document. Characters outside the supported standard-font range are replaced with question marks.
