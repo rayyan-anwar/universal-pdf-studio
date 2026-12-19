@@ -5,7 +5,7 @@ import { zipSync } from "fflate";
 export type FileCategory = "pdf" | "image" | "word" | "spreadsheet" | "presentation" | "text" | "archive" | "other";
 export type FileHint = { name: string; type?: string };
 export type ProcessedFile = { name: string; blob: Blob };
-export type ProcessOptions = { pages?: number[]; text?: string; quality?: number; angle?: number; fields?: Record<string, string> };
+export type ProcessOptions = { pages?: number[]; text?: string; quality?: number; angle?: number; fields?: Record<string, string>; fieldName?: string };
 
 export const MAX_INPUT_FILE_BYTES = 100 * 1024 * 1024;
 export const MAX_BATCH_BYTES = 250 * 1024 * 1024;
@@ -81,6 +81,7 @@ const operations: Operation[] = [
   { id: "watermark", label: "Add watermark", description: "Add a text watermark to every page.", category: "pdf" },
   { id: "optimize", label: "Optimize PDF", description: "Rewrite PDF structure and compare output size.", category: "pdf" },
   { id: "fill-form", label: "Fill PDF text fields", description: "Fill existing AcroForm text fields in a PDF.", category: "pdf" },
+  { id: "create-form-field", label: "Create text form field", description: "Add a fillable text field to the first page of a PDF.", category: "pdf" },
   { id: "compare-pdfs", label: "Compare PDF details", description: "Compare file size, page count and document information for selected PDFs.", category: "pdf" },
   { id: "pdf-to-images", label: "PDF to PNG images", description: "Render every PDF page as a PNG image.", category: "pdf" },
   { id: "ocr-pdf", label: "OCR scanned PDF", description: "Recognize text on scanned PDF pages and save it as a text file.", category: "pdf" },
@@ -296,10 +297,25 @@ export async function processFiles(operation: string, files: File[], options: Pr
   }
 
     // Reuse single-file validation for batch edits.
-  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "typed-signature", "pdf-to-images", "ocr-pdf", "ocr-searchable-pdf"].includes(operation)) {
+  if (files.length > 1 && ["extract", "remove-pages", "reorder", "rotate", "rotate-selected", "clean-metadata", "page-numbers", "watermark", "optimize", "fill-form", "create-form-field", "typed-signature", "pdf-to-images", "ocr-pdf", "ocr-searchable-pdf"].includes(operation)) {
     const output: ProcessedFile[] = [];
     for (const file of files) output.push(...await processFiles(operation, [file], options));
     return output;
+  }
+
+  if (operation === "create-form-field") {
+    if (files.length !== 1 || detectCategory(files[0]) !== "pdf") throw new Error("Choose one PDF to add a form field.");
+    const name = options.fieldName?.trim();
+    if (!name || name.length > 80 || !/^[A-Za-z][A-Za-z0-9_.-]*$/.test(name)) {
+      throw new Error("Field name must be 1-80 characters, start with a letter, and contain only letters, numbers, dots, underscores or hyphens.");
+    }
+    const document = await loadPdf(files[0]);
+    const form = document.getForm();
+    if (form.getFields().some(field => field.getName() === name)) throw new Error("A form field with that name already exists.");
+    const field = form.createTextField(name);
+    field.setText(options.text ?? "");
+    field.addToPage(document.getPage(0), { x: 48, y: 48, width: 260, height: 28, borderWidth: 1 });
+    return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-with-form-field.pdf", blob: pdfBlob(await document.save({ useObjectStreams: true })) }];
   }
 
   if (operation === "merge") {
