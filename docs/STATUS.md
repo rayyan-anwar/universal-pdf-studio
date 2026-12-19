@@ -46,3 +46,8 @@
 - Latest verified workflow: [GitHub Actions run #146](https://github.com/rayyan-anwar/universal-pdf-studio/actions/runs/49946738336), successful for commit `ed176b752436d542d3a42d7dc2343f8bbb9bcbad`. Both `checks` and `windows-installer` jobs passed, including PDF-core tests, web/desktop typechecks and builds, Rust tests, Windows Tauri bundling, and artifact upload.
 - CI success does not replace real install/launch testing on a clean Windows machine or validation on macOS/Linux.
 - A build is not a release until installer packaging, artifact upload, and real install/launch smoke tests succeed.
+
+
+## AcroForm text-field creation
+
+The web and desktop PDF toolsets now support adding a named fillable text field to page 1 of a PDF, with an optional initial value. Field names are validated and duplicates are rejected. This does not create checkbox, radio, dropdown, signature or other widget types.
