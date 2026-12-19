@@ -31,6 +31,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] JPG/PNG to PDF, plus browser-decodable WebP/GIF/BMP/AVIF/TIFF conversion where supported.
 - [x] JPEG recompression with quality control.
 - [x] Structural PDF rewrite with measured size guard (not deep image/font compression).
+- [x] Native desktop Rust stream rewrite/compression using lopdf; does not downsample embedded images or recompress image pixels.
 - [ ] Advanced PDF compression by recompressing embedded page images and fonts.
 - [x] PDF pages to PNG image export using PDF.js rendering (browser runtime required).
 - [ ] Office document conversion engine evaluation and implementation (LibreOffice is a candidate; native runtime size and licensing/deployment need evaluation).
