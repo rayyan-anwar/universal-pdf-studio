@@ -2,7 +2,7 @@
 
 ## Data handling
 - PDF and image operations in the web workspace execute in the browser. The application does not intentionally upload selected documents to an application server.
-- Desktop PDF inspection passes selected bytes to the local Tauri Rust command. The current Rust command inspects page count and byte size; it is not yet the desktop PDF editing engine.
+- Desktop PDF inspection and structural stream optimization pass selected bytes to local Tauri Rust commands. Most other editing operations still use the shared TypeScript/pdf-lib engine.
 - Image OCR uses Tesseract.js. Its worker and language resources may be fetched from a CDN; therefore OCR is not currently guaranteed to work offline and should not be described as fully offline.
 - Do not add telemetry, remote document processing, cloud storage or analytics that include document contents without explicit user consent and a documented privacy change.
 - Treat filenames, extensions and MIME types as untrusted hints. Validate parser compatibility before processing.
@@ -21,8 +21,9 @@
 ## Feature-specific limitations
 - Metadata cleanup clears user-set Title, Author, Subject and Keywords entries from the PDF Info dictionary only. It does not scrub XMP metadata, attachments, annotations, embedded files, document history or all producer/creator/date fields.
 - Structural optimization rewrites the PDF and returns it only when the result is smaller. It is not image/font recompression.
-- Image OCR recognizes text from image files. Scanned-PDF OCR renders pages with PDF.js and exports recognized text to TXT. OCR worker and language assets may be fetched from a CDN. Searchable PDF output is not implemented.
-- Redaction is not implemented. A visual overlay is not a safe substitute for irreversible removal of underlying content.\n- Typed signatures are plain page text and provide no signer identity, certificate, timestamp, or cryptographic integrity.
+- Image OCR recognizes text from image files. Scanned-PDF OCR renders pages with PDF.js and exports recognized text to TXT. English OCR can also rebuild a searchable PDF with a low-opacity text layer over rasterized pages; this does not preserve original vector/text content and OCR accuracy is not guaranteed. OCR worker and language assets may be fetched from a CDN.
+- Redaction is not implemented. A visual overlay is not a safe substitute for irreversible removal of underlying content.
+- Typed signatures are plain page text and provide no signer identity, certificate, timestamp, or cryptographic integrity.
 
 ## Source-level P0 review (2026-12-17)
 - Reviewed the current PDF load paths, PDF.js rendering/OCR paths, Tauri capability declaration, file-picker controls, page-order controls and existing input limits.
