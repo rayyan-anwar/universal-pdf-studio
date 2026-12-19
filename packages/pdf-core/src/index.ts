@@ -89,7 +89,8 @@ const operations: Operation[] = [
   { id: "typed-signature", label: "Add typed signature", description: "Place a typed name on the last page (not a cryptographic signature).", category: "pdf" },
   { id: "image-to-pdf", label: "Images to PDF", description: "Combine browser-supported images into a PDF.", category: "image" },
   { id: "image-compress", label: "Compress images", description: "Re-encode images as optimized JPEG files.", category: "image" },
-  { id: "ocr-image", label: "OCR image", description: "Recognize text in an image and save it as a text file.", category: "image" }
+  { id: "ocr-image", label: "OCR image", description: "Recognize text in an image and save it as a text file.", category: "image" },
+  { id: "text-to-pdf", label: "Text / CSV to PDF", description: "Create a paginated PDF from UTF-8 text, Markdown or CSV files.", category: "text" }
 ];
 export const getOperations = (category: FileCategory) => operations.filter(item => item.category === category);
 
@@ -317,6 +318,38 @@ export async function processFiles(operation: string, files: File[], options: Pr
     field.setText(options.text ?? "");
     field.addToPage(document.getPage(0), { x: 48, y: 48, width: 260, height: 28, borderWidth: 1 });
     return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-with-form-field.pdf", blob: pdfBlob(await document.save({ useObjectStreams: true })) }];
+  }
+
+  if (operation === "text-to-pdf") {
+    const inputs = files.filter(file => ["text/plain", "text/csv", "text/markdown", ""].includes(file.type) || /\\.(txt|md|csv)$/i.test(file.name));
+    if (inputs.length !== files.length) throw new Error("Choose only TXT, Markdown or CSV files.");
+    const output: ProcessedFile[] = [];
+    for (const file of inputs) {
+      const source = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      const document = await PDFDocument.create();
+      const font = await document.embedFont(StandardFonts.Helvetica);
+      const pageWidth = 612;
+      const pageHeight = 792;
+      const margin = 48;
+      const fontSize = 10;
+      const lineHeight = 14;
+      const maxChars = 92;
+      let page = document.addPage([pageWidth, pageHeight]);
+      let y = pageHeight - margin;
+      const lines: string[] = [];
+      for (const rawLine of source.replace(/\\t/g, "    ").split(/\\r?\\n/)) {
+        if (!rawLine) { lines.push(""); continue; }
+        for (let index = 0; index < rawLine.length; index += maxChars) lines.push(rawLine.slice(index, index + maxChars));
+      }
+      for (const line of lines) {
+        if (y < margin) { page = document.addPage([pageWidth, pageHeight]); y = pageHeight - margin; }
+        const safeLine = line.replace(/[^\\x20-\\xFF]/g, "?");
+        page.drawText(safeLine, { x: margin, y, size: fontSize, font, color: rgb(0, 0, 0), maxWidth: pageWidth - margin * 2 });
+        y -= lineHeight;
+      }
+      output.push({ name: file.name.replace(/\\.(txt|md|csv)$/i, "") + ".pdf", blob: pdfBlob(await document.save({ useObjectStreams: true })) });
+    }
+    return output;
   }
 
   if (operation === "merge") {
