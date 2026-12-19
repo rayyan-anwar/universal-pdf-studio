@@ -117,6 +117,7 @@ const createdField = await processFiles("create-form-field", [three], { fieldNam
 const createdFieldPdf = await PDFDocument.load(await createdField[0].blob.arrayBuffer());
 assert.equal(createdFieldPdf.getForm().getTextField("reviewer_name").getText(), "Reviewer");
 await assert.rejects(() => processFiles("create-form-field", [three], { fieldName: "bad name" }), /Field name must be/);
+await assert.rejects(() => processFiles("create-form-field", [formFile], { fieldName: "contact.full_name" }), /already exists/);
 await assert.rejects(() => processFiles("fill-form", [formFile], { fields: { unknown: "x" } }), /Unknown PDF text field/);
 const signedOutput = await processFiles("typed-signature", [three], { text: "Rayyan Anwaar" });
 assert.equal(await readPages(signedOutput[0]), 3);
