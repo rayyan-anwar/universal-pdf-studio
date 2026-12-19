@@ -90,7 +90,8 @@ const operations: Operation[] = [
   { id: "image-to-pdf", label: "Images to PDF", description: "Combine browser-supported images into a PDF.", category: "image" },
   { id: "image-compress", label: "Compress images", description: "Re-encode images as optimized JPEG files.", category: "image" },
   { id: "ocr-image", label: "OCR image", description: "Recognize text in an image and save it as a text file.", category: "image" },
-  { id: "text-to-pdf", label: "Text / CSV to PDF", description: "Create a paginated PDF from UTF-8 text, Markdown or CSV files.", category: "text" }
+  { id: "text-to-pdf", label: "Text / Markdown to PDF", description: "Create a paginated PDF from UTF-8 text or Markdown files.", category: "text" },
+  { id: "csv-to-pdf", label: "CSV to PDF", description: "Render CSV rows as a paginated plain-text PDF.", category: "spreadsheet" }
 ];
 export const getOperations = (category: FileCategory) => operations.filter(item => item.category === category);
 
@@ -320,9 +321,10 @@ export async function processFiles(operation: string, files: File[], options: Pr
     return [{ name: files[0].name.replace(/\.pdf$/i, "") + "-with-form-field.pdf", blob: pdfBlob(await document.save({ useObjectStreams: true })) }];
   }
 
-  if (operation === "text-to-pdf") {
-    const inputs = files.filter(file => ["text/plain", "text/csv", "text/markdown", ""].includes(file.type) || /\.(txt|md|csv)$/i.test(file.name));
-    if (inputs.length !== files.length) throw new Error("Choose only TXT, Markdown or CSV files.");
+  if (operation === "text-to-pdf" || operation === "csv-to-pdf") {
+    const isCsv = (file: File) => file.type === "text/csv" || /\.csv$/i.test(file.name);
+    const inputs = files.filter(file => operation === "csv-to-pdf" ? isCsv(file) : (["text/plain", "text/markdown", ""].includes(file.type) && /\.(txt|md)$/i.test(file.name)) || /\.(txt|md)$/i.test(file.name));
+    if (inputs.length !== files.length) throw new Error(operation === "csv-to-pdf" ? "Choose only CSV files." : "Choose only TXT or Markdown files.");
     const output: ProcessedFile[] = [];
     for (const file of inputs) {
       const source = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
