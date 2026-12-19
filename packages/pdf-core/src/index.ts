@@ -194,7 +194,8 @@ export async function processFiles(operation: string, files: File[], options: Pr
             const outputPage = rebuilt.addPage([width, height]);
             outputPage.drawImage(image, { x: 0, y: 0, width, height });
             const recognized = await worker.recognize(canvas);
-            for (const word of recognized.data.words ?? []) {
+            const recognizedWords = (recognized.data as unknown as { words?: { text?: string; bbox?: { x0: number; y0: number; x1: number; y1: number } }[] }).words ?? [];
+            for (const word of recognizedWords) {
               const text = String(word.text ?? "").trim();
               const box = word.bbox;
               if (!text || !box || !Number.isFinite(box.x0) || !Number.isFinite(box.y0) || !Number.isFinite(box.x1) || !Number.isFinite(box.y1)) continue;
