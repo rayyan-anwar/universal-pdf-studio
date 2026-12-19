@@ -64,4 +64,14 @@ mod tests {
     fn rejects_non_pdf_data() {
         assert!(inspect_pdf(b"not a pdf".to_vec()).is_err());
     }
+
+    #[test]
+    fn native_optimizer_rejects_empty_data() {
+        assert!(optimize_pdf_native(Vec::new()).is_err());
+    }
+
+    #[test]
+    fn native_optimizer_rejects_malformed_data() {
+        assert!(optimize_pdf_native(b"not a pdf".to_vec()).is_err());
+    }
 }
