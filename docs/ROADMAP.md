@@ -41,7 +41,7 @@ A feature is complete only after implementation and output tests pass. Do not ex
 - [x] Add a typed signature as page content (not a cryptographic signature).
 - [ ] Annotation editor (PDF-native notes, highlights and shapes).
 - [x] Fill existing AcroForm text fields (text fields only; other field types remain pending).
-- [ ] Form field creation and editing beyond existing text fields.
+- [x] Create and fill AcroForm text fields (new fields are placed on page 1; checkbox/radio/signature widgets and advanced layout remain unsupported).
 - [ ] Encryption and authorized password operations.
 - [ ] True irreversible redaction with verification.
 
