@@ -4,10 +4,10 @@
 
 - Conventional web interface; circular FileDock is desktop-only.
 - Desktop FileDock category selection, file selection and drag/drop.
-- Native desktop PDF inspection is implemented in Rust with `lopdf`; desktop UI invokes the Rust command to validate selected PDFs and report page count and file size. This is not yet the desktop editing engine.
+- Native desktop PDF inspection and structural stream optimization are implemented in Rust with `lopdf`; desktop UI invokes Rust for inspection and the Optimize action. Most other desktop editing operations still use the shared TypeScript/pdf-lib engine.
 - Shared local file detection for PDF, images, Word, spreadsheets, presentations, text, archives and other files.
 - PDF merge, split (including multiple PDFs in one batch), extract selected pages, remove selected pages, reorder pages by validated full sequence, rotate all or selected pages by custom 90° increments, page numbering, text watermark and standard PDF Info metadata cleanup.
-- Structural PDF rewrite/optimization with a before/after size guard. This is not advanced embedded image/font compression.
+- Structural PDF rewrite/optimization with a before/after size guard in web; desktop Optimize now routes through a native Rust `lopdf` stream rewrite/compression command. This does not downsample embedded images or recompress image pixels, and is not full advanced image/font compression.
 - JPG/PNG to PDF, plus browser-decoded WebP/GIF/BMP/AVIF/TIFF conversion where supported; JPEG recompression with quality control.
 - Image OCR and scanned-PDF OCR to a separate text file using Tesseract.js (English/Hindi); OCR assets may be fetched from a CDN. This does not create a searchable PDF text layer.
 - PDF page-to-PNG export using PDF.js; web and desktop page-order editors render local thumbnail previews for the first 100 pages, with page-number controls retained for keyboard operation.
