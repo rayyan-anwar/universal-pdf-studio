@@ -345,7 +345,7 @@ export async function processFiles(operation: string, files: File[], options: Pr
       }
       for (const line of lines) {
         if (y < margin) { page = document.addPage([pageWidth, pageHeight]); y = pageHeight - margin; }
-        const safeLine = line.replace(/[^\x20-\xFF]/g, "?");
+        const safeLine = line.replace(/[^\x20-\x7E]/g, "?");
         page.drawText(safeLine, { x: margin, y, size: fontSize, font, color: rgb(0, 0, 0), maxWidth: pageWidth - margin * 2 });
         y -= lineHeight;
       }
