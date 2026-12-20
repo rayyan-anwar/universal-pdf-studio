@@ -156,6 +156,6 @@ assert.equal(await readPages(textOutput[0]), 1);
 const csvOutput = await processFiles("csv-to-pdf", [new File(["name,score\\nA,10"], "scores.csv", { type: "text/csv" })]);
 assert.equal(csvOutput[0].name, "scores.pdf");
 assert.equal(await readPages(csvOutput[0]), 1);
-await assert.rejects(() => processFiles("text-to-pdf", [three]), /only TXT, Markdown or CSV/);
+await assert.rejects(() => processFiles("text-to-pdf", [three]), /only TXT or Markdown/);
 
 console.log("pdf-core self-test passed");
