@@ -14,7 +14,8 @@
   },
   "pnpm": {
     "overrides": {
-      "rollup": "4.34.8"
+      "rollup": "4.34.8",
+      "postcss": "8.5.23"
     }
   }
 }
