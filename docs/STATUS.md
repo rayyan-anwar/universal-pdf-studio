@@ -22,12 +22,13 @@
 - Rust tests and Windows Tauri packaging run in CI. A successful package build is not equivalent to clean-machine installation testing.
 - No Python runtime or processing scripts are used.
 
-## Open-source integration
+## Verification (2026-12-22)
 
-- Direct dependency licence references are recorded in `docs/THIRD_PARTY_NOTICES.md`.
-- Reuse decisions and candidates are recorded in `docs/OPEN_SOURCE_INTEGRATION.md`.
-- qpdf is a candidate for a native-backend proof of concept; it is not bundled or integrated.
-- No third-party application source was copied as part of the integration audit.
+- GitHub Actions run #190 passed: PDF-core typecheck and self-test, web typecheck and production build, desktop frontend build, Rust tests and Windows Tauri bundle creation.
+- The production dependency audit in run #190 printed: No known vulnerabilities found. The CI audit step is now configured to fail the checks job if a future production dependency advisory is detected.
+- The desktop Vite build emitted a large-chunk warning: the PDF worker bundle is approximately 2.35 MB and the main JavaScript chunk approximately 713 KB before gzip. Performance/code-splitting work remains open.
+- The repository currently has no committed pnpm lockfile; CI uses pnpm install --no-frozen-lockfile. Reproducible dependency resolution and lockfile review remain release tasks.
+- The Windows artifact was uploaded successfully. It has not been installed and smoke-tested on a clean Windows machine.
 
 ## Not implemented or not independently verified
 
@@ -38,11 +39,5 @@
 - Mixed-format queued batch workflows.
 - PDF repair and visual/content comparison.
 - qpdf backend and full Rust editing engine.
-- Full manual WCAG 2.2 AA/screen-reader/real-device audit, independent security review, dependency-advisory remediation, real-device network/privacy verification and cross-browser/platform validation.
+- Full manual WCAG 2.2 AA/screen-reader/real-device audit, independent security review, real-device network/privacy verification and cross-browser/platform validation.
 - Signed Windows release, macOS/Linux packaging and clean-machine installer testing.
-
-## Verification
-
-The latest CI run is linked from the repository Actions page. The dependency audit currently reports an advisory failure; it is configured as a non-blocking step so that typechecks, tests and builds still run and report their own results. The advisory itself remains a security follow-up and must not be treated as resolved.
-
-The Windows installer job has successfully built and uploaded an artifact in the latest recorded run. This does not replace installation and launch testing on a clean Windows machine or validation on macOS/Linux.
