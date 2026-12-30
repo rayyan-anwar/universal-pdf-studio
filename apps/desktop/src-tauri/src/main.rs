@@ -10,11 +10,11 @@ struct PdfInspection {
     size_bytes: usize,
 }
 
-fn validate_pdf_size(data: &[u8]) -> Result<(), String> {
-    if data.is_empty() {
+fn validate_pdf_size(size_bytes: usize) -> Result<(), String> {
+    if size_bytes == 0 {
         return Err("The selected PDF is empty.".into());
     }
-    if data.len() > MAX_INPUT_FILE_BYTES {
+    if size_bytes > MAX_INPUT_FILE_BYTES {
         return Err("Each input file must be 100 MB or smaller.".into());
     }
     Ok(())
@@ -22,7 +22,7 @@ fn validate_pdf_size(data: &[u8]) -> Result<(), String> {
 
 #[tauri::command]
 fn optimize_pdf_native(data: Vec<u8>) -> Result<Vec<u8>, String> {
-    validate_pdf_size(&data)?;
+    validate_pdf_size(data.len())?;
     let mut document = Document::load_mem(&data)
         .map_err(|error| format!("Could not read this PDF: {error}"))?;
     let page_count = document.get_pages().len();
@@ -86,12 +86,12 @@ mod tests {
 
     #[test]
     fn rejects_oversized_native_input() {
-        assert!(validate_pdf_size(&vec![0; MAX_INPUT_FILE_BYTES + 1]).is_err());
+        assert!(validate_pdf_size(MAX_INPUT_FILE_BYTES + 1).is_err());
     }
 
     #[test]
     fn accepts_input_at_size_limit() {
-        assert!(validate_pdf_size(&vec![0; MAX_INPUT_FILE_BYTES]).is_ok());
+        assert!(validate_pdf_size(MAX_INPUT_FILE_BYTES).is_ok());
     }
 
     #[test]
